@@ -4,7 +4,6 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import PublicLayout from './components/PublicLayout';
-import PublicNav from './components/PublicNav';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import DynamicContent from './pages/Admin/DynamicContent';
 import EntryEditor from './pages/Admin/EntryEditor';
@@ -13,10 +12,13 @@ import LeadList from './pages/Admin/LeadList';
 import SchemaBuilder from './pages/Admin/SchemaBuilder';
 import Home from './pages/Home';
 import Work from './pages/Work';
-import Services from './pages/Services';
+import WorkDetail from './pages/WorkDetail';
+import ServicesTemplates from './Theme/Templates/servicestemplates';
+import ServiceTemplate from './Theme/Templates/ServiceTemplate';
 import Products from './pages/Products';
 import Contact from './pages/Contact';
 import Login from './pages/Admin/Login';
+import RedirectManager from './pages/Admin/RedirectManager';
 
 export default function App() {
   return (
@@ -26,11 +28,21 @@ export default function App() {
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="work" element={<Work />} />
-            <Route path="services" element={<Services />} />
+            <Route path="work/:slug" element={<WorkDetail />} />
+            <Route path="services" element={<ServicesTemplates />} />
+            <Route path="services/:slug" element={<ServiceTemplate />} />
             <Route path="products" element={<Products />} />
             <Route path="contact" element={<Contact />} />
-            <Route path="*" element={<div className="text-center py-20 font-mono text-slate-500">404 // ROUTE_NOT_FOUND</div>} />
+            <Route
+              path="*"
+              element={
+                <div className="text-center py-20 font-mono text-slate-500">
+                  404 // ROUTE_NOT_FOUND
+                </div>
+              }
+            />
           </Route>
+
           <Route path="/admin/login" element={<Login />} />
 
           <Route path="/admin" element={<ProtectedRoute />}>
@@ -42,6 +54,7 @@ export default function App() {
               <Route path="entries/:schemaSlug/:id" element={<EntryEditor />} />
               <Route path="leads" element={<LeadList />} />
               <Route path="dynamic-content" element={<DynamicContent />} />
+              <Route path="redirects" element={<RedirectManager />} />
             </Route>
           </Route>
         </Routes>

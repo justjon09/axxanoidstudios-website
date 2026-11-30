@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CmsEntry;
 use App\Models\CmsSchema;
+use App\Models\CmsRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use App\Services\CmsDataTransformer;
 
 class CmsEntryController extends Controller
 {
@@ -86,6 +88,7 @@ class CmsEntryController extends Controller
     {
         $entry = CmsEntry::findOrFail($id);
         $schema = CmsSchema::with('fields')->findOrFail($entry->schema_id);
+        $oldSlug = $entry->slug;
 
         $payload = $request->all();
         if (isset($payload['title']) && empty($payload['slug'])) {
@@ -117,6 +120,20 @@ class CmsEntryController extends Controller
             'is_published' => isset($payload['is_published']) ? (bool) $payload['is_published'] : $entry->is_published,
         ]);
 
+        $newSlug = $entry->slug;
+        if ($oldSlug && $newSlug && $oldSlug !== $newSlug) {
+            $prefix = match ($schema->slug) {
+                'white-papers' => '/work',
+                'digital-products' => '/products',
+                default => '/' . $schema->slug,
+            };
+
+            CmsRedirect::updateOrCreate(
+                ['from_path' => $prefix . '/' . $oldSlug],
+                ['to_path' => $prefix . '/' . $newSlug, 'status_code' => 301]
+            );
+        }
+
         return response()->json($entry->fresh(['revisions']));
     }
 
@@ -126,5 +143,33 @@ class CmsEntryController extends Controller
         $entry->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function themeIndex(string $schemaSlug)
+    {
+        $schema = CmsSchema::where('slug', $schemaSlug)->firstOrFail();
+
+        $query = CmsEntry::where('schema_id', $schema->id)->orderBy('updated_at', 'desc');
+        if (request()->has('published')) {
+            $query->where('is_published', request('published') === '1');
+        }
+
+        $transformed = $query->get()->map(
+            fn (CmsEntry $entry) => CmsDataTransformer::transform($entry, $schema->slug)
+        );
+
+        return response()->json($transformed);
+    }
+
+    public function themeShow(string $schemaSlug, string $entrySlug)
+    {
+        $schema = CmsSchema::where('slug', $schemaSlug)->firstOrFail();
+        $entry = CmsEntry::where('schema_id', $schema->id)
+            ->where('slug', $entrySlug)
+            ->firstOrFail();
+
+        return response()->json(
+            CmsDataTransformer::transform($entry, $schema->slug)
+        );
     }
 }

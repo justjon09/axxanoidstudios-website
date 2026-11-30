@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Shield, Layers, FileText, Users, LogOut, ExternalLink } from 'lucide-react';
+import { Shield, Layers, FileText, Users, LogOut, ExternalLink, ArrowRightLeft } from 'lucide-react';
 import AuthContext from '../context/AuthContext';
 
 const AdminLayout = () => {
@@ -12,6 +12,7 @@ const AdminLayout = () => {
     { name: 'Dashboard', path: '/admin', exact: true, icon: Shield },
     { name: 'Schema Builder', path: '/admin/schemas', exact: false, icon: Layers },
     { name: 'Dynamic Content', path: '/admin/dynamic-content', exact: false, icon: FileText },
+    { name: 'SEO & Redirects', path: '/admin/redirects', exact: false, icon: ArrowRightLeft },
     { name: 'Inbound Leads', path: '/admin/leads', exact: false, icon: Users },
   ];
 

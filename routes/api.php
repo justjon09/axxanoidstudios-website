@@ -6,11 +6,17 @@ use App\Http\Controllers\Api\CmsSchemaController;
 use App\Http\Controllers\Api\CmsEntryController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\LeadController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\SeoController;
+use App\Http\Controllers\Api\AdController;
 
 // Public Dynamic Content Endpoints
 Route::get('/content/{schemaSlug}', [CmsEntryController::class, 'index']);
 Route::get('/content/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'show']);
+Route::get('/theme/{schemaSlug}', [CmsEntryController::class, 'themeIndex']);
+Route::get('/theme/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'themeShow']);
 Route::post('/leads', [LeadController::class, 'store']);
+Route::get('/ads/{group}', [AdController::class, 'byGroup']);
 
 // Admin CMS Endpoints
 Route::middleware(['web'])
@@ -20,6 +26,11 @@ Route::prefix('admin')
     ->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+
+        // Dashboard Stats & Operational Options
+        Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
+        Route::get('/options/{key}', [DashboardController::class, 'getOption']);
+        Route::put('/options/{key}', [DashboardController::class, 'saveOption']);
 
         // Schemas & Field Blueprints
         Route::get('/schemas', [CmsSchemaController::class, 'index']);
@@ -41,5 +52,10 @@ Route::prefix('admin')
         Route::get('/media', [MediaController::class, 'index']);
         Route::post('/media/upload', [MediaController::class, 'upload']);
         Route::get('/leads', [LeadController::class, 'index']);
+
+        // SEO & 301 Redirects
+        Route::get('/redirects', [SeoController::class, 'index']);
+        Route::post('/redirects', [SeoController::class, 'store']);
+        Route::delete('/redirects/{id}', [SeoController::class, 'destroy']);
     }
 );
