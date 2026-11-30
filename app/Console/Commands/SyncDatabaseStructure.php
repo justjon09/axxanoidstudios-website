@@ -69,7 +69,7 @@ class SyncDatabaseStructure extends Command
         }
 
         User::create([
-            'name' => env('ADMIN_NAME', 'Jeremy Admin'),
+            'name' => env('ADMIN_NAME', 'axxadmin'),
             'email' => $email,
             'password' => Hash::make($password),
         ]);
