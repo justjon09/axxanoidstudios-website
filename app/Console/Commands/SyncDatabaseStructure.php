@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class SyncDatabaseStructure extends Command
 {
@@ -52,6 +54,29 @@ class SyncDatabaseStructure extends Command
         return self::SUCCESS;
     }
 
+    private function ensureAdminUser(): void
+    {
+        if (User::count() > 0) {
+            return;
+        }
+
+        $email = env('ADMIN_EMAIL');
+        $password = env('ADMIN_PASSWORD');
+
+        if (!$email || !$password) {
+            $this->warn('No users found and ADMIN_EMAIL/ADMIN_PASSWORD not set in .env; skipping admin creation.');
+            return;
+        }
+
+        User::create([
+            'name' => env('ADMIN_NAME', 'Jeremy Admin'),
+            'email' => $email,
+            'password' => Hash::make($password),
+        ]);
+
+        $this->line(" + Created initial admin user: {$email}");
+    }
+
     private function apply(string $path): int
     {
         if (!file_exists($path)) {
@@ -80,6 +105,7 @@ class SyncDatabaseStructure extends Command
         }
 
         $this->info('Database structure sync complete.');
+        $this->ensureAdminUser();
         return self::SUCCESS;
     }
 
