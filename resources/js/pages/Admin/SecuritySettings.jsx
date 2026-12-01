@@ -4,16 +4,22 @@ import { QRCodeSVG } from 'qrcode.react';
 import { ShieldCheck, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function SecuritySettings() {
-    const [enabled, setEnabled] = useState(false);
-    const [setupData, setSetupData] = useState(null);
-    const [confirmCode, setConfirmCode] = useState('');
-    const [disablePassword, setDisablePassword] = useState('');
-    const [message, setMessage] = useState('');
-    const [error, setError] = useState('');
+  const [enabled, setEnabled] = useState(false);
+  const [setupData, setSetupData] = useState(null);
+  const [confirmCode, setConfirmCode] = useState('');
+  const [disablePassword, setDisablePassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [ga4Id, setGa4Id] = useState('');
+  const [ga4Saved, setGa4Saved] = useState(false);
 
   useEffect(() => {
     axios.get('/api/admin/2fa/status').then((res) => {
       setEnabled(Boolean(res.data?.enabled));
+    });
+    // Inside existing useEffect:
+    axios.get('/api/admin/options/ga4_measurement_id').then((res) => {
+      setGa4Id(res.data?.option_value || '');
     });
   }, []);
 
@@ -51,20 +57,20 @@ export default function SecuritySettings() {
     }
   };
 
-  // Add state at top of SecuritySettings:
-  const [ga4Id, setGa4Id] = useState('');
-  const [ga4Saved, setGa4Saved] = useState(false);
-
-  // Inside existing useEffect:
-  axios.get('/api/admin/options/ga4_measurement_id').then((res) => {
-    setGa4Id(res.data?.option_value || '');
-  });
-
   const handleSaveGa4 = async (e) => {
     e.preventDefault();
-    await axios.put('/api/admin/options/ga4_measurement_id', { option_value: ga4Id.trim() });
-    setGa4Saved(true);
-    setTimeout(() => setGa4Saved(false), 3000);
+    setError('');
+    setGa4Saved(false);
+    try {
+      const res = await axios.put('/api/admin/options/ga4_measurement_id', {
+        option_value: ga4Id.trim() || null,
+      });
+      setGa4Id(res.data?.option_value || '');
+      setGa4Saved(true);
+      setTimeout(() => setGa4Saved(false), 3000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid GA4 Measurement ID.');
+    }
   };
 
   return (
