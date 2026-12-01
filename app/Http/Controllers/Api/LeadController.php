@@ -26,7 +26,14 @@ class LeadController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        $lead = Lead::create($request->all());
+        $lead = Lead::create([
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'company' => $request->input('company'),
+            'service_category' => $request->input('service_category', 'hours'),
+            'requirements' => $request->input('requirements'),
+            'status' => 'new',
+        ]);
 
         return response()->json($lead, 201);
     }

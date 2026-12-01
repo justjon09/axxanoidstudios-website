@@ -26,21 +26,18 @@ export const AuthProvider = ({ children }) => {
         fetchUser();
     }, []);
 
-    // const login = async (credentials) => {
-    //     try {
-    //         const response = await axios.post('/api/auth/login', credentials, {
-    //             headers: { 'Content-Type': 'application/json' }
-    //         });
-    //         setUser(response.data.user);
-    //     } catch (error) {
-    //         console.error('Login failed:', error);
-    //     }
-    // };
-
     const login = async (credentials) => {
         const response = await axios.post('/api/auth/login', credentials, {
         headers: { 'Content-Type': 'application/json' },
         });
+        if (response.data?.user) {
+            setUser(response.data.user);
+        }
+        return response.data;
+    };
+
+    const verifyTwoFactor = async (code) => {
+        const response = await axios.post('/api/auth/2fa/verify', { code });
         if (response.data?.user) {
             setUser(response.data.user);
         }
@@ -58,7 +55,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, verifyTwoFactor, logout }}>
             {children}
         </AuthContext.Provider>
     );

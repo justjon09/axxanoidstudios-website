@@ -15,12 +15,15 @@ Route::get('/content/{schemaSlug}', [CmsEntryController::class, 'index']);
 Route::get('/content/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'show']);
 Route::get('/theme/{schemaSlug}', [CmsEntryController::class, 'themeIndex']);
 Route::get('/theme/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'themeShow']);
-Route::post('/leads', [LeadController::class, 'store']);
+Route::middleware(['throttle:10,1'])
+    ->post('/leads', [LeadController::class, 'store']);
 Route::get('/ads/{group}', [AdController::class, 'byGroup']);
 
 // Admin CMS Endpoints
-Route::middleware(['web'])
+Route::middleware(['web', 'throttle:5,1'])
      ->post('/auth/login', [AuthController::class, 'login']);
+Route::middleware(['web', 'throttle:5,1'])
+    ->post('/auth/2fa/verify', [AuthController::class, 'verifyTwoFactor']);
 Route::prefix('admin')
     ->middleware(['web', 'auth:web'])
     ->group(function () {
@@ -57,5 +60,11 @@ Route::prefix('admin')
         Route::get('/redirects', [SeoController::class, 'index']);
         Route::post('/redirects', [SeoController::class, 'store']);
         Route::delete('/redirects/{id}', [SeoController::class, 'destroy']);
+
+        // 2FA
+        Route::get('/2fa/status', [AuthController::class, 'twoFactorStatus']);
+        Route::post('/2fa/setup', [AuthController::class, 'setupTwoFactor']);
+        Route::post('/2fa/confirm', [AuthController::class, 'confirmTwoFactor']);
+        Route::post('/2fa/disable', [AuthController::class, 'disableTwoFactor']);
     }
 );

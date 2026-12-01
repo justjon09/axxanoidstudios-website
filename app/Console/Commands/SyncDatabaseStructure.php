@@ -109,9 +109,19 @@ class SyncDatabaseStructure extends Command
         return self::SUCCESS;
     }
 
+    private function assertSafeIdentifier(string $identifier): string
+    {
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $identifier)) {
+            throw new \InvalidArgumentException("Unsafe SQL identifier rejected: {$identifier}");
+        }
+        return $identifier;
+    }
+
     private function createTable(string $tableName, array $columns, array $indexes): void
     {
         $definitions = [];
+
+        $tableName = $this->assertSafeIdentifier($tableName);
 
         foreach ($columns as $col) {
             $definitions[] = '  ' . $this->buildColumnSql($col);
@@ -122,12 +132,13 @@ class SyncDatabaseStructure extends Command
             if (!$cols) {
                 continue;
             }
+            $idxName = $this->assertSafeIdentifier($idx['name']);
             if (!empty($idx['primary'])) {
                 $definitions[] = "  PRIMARY KEY ({$cols})";
             } elseif (!empty($idx['unique'])) {
-                $definitions[] = "  UNIQUE KEY `{$idx['name']}` ({$cols})";
+                $definitions[] = "  UNIQUE KEY `{$idxName}` ({$cols})";
             } else {
-                $definitions[] = "  KEY `{$idx['name']}` ({$cols})";
+                $definitions[] = "  KEY `{$idxName}` ({$cols})";
             }
         }
 
@@ -141,6 +152,8 @@ class SyncDatabaseStructure extends Command
 
     private function syncExistingTable(string $tableName, array $targetColumns, array $targetIndexes): void
     {
+        $tableName = $this->assertSafeIdentifier($tableName);
+
         $existingCols = array_map(
             fn ($c) => $c['name'],
             Schema::getColumns($tableName)
@@ -172,14 +185,15 @@ class SyncDatabaseStructure extends Command
                 continue;
             }
             $type = !empty($idx['unique']) ? 'UNIQUE INDEX' : 'INDEX';
-            DB::statement("ALTER TABLE `{$tableName}` ADD {$type} `{$idx['name']}` ({$cols})");
-            $this->line(" + Added index: {$tableName}.{$idx['name']}");
+            $idxName = $this->assertSafeIdentifier($idx['name']);
+            DB::statement("ALTER TABLE `{$tableName}` ADD {$type} `{$idxName}` ({$cols})");
+            $this->line(" + Added index: {$tableName}.{$idxName}");
         }
     }
 
     private function buildColumnSql(array $col): string
     {
-        $name = $col['name'];
+        $name = $this->assertSafeIdentifier($col['name']);
         $type = $col['type'];
         $nullable = !empty($col['nullable']) ? 'NULL' : 'NOT NULL';
         $autoInc = !empty($col['auto_increment']) ? ' AUTO_INCREMENT' : '';

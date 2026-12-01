@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { ExternalLink } from 'lucide-react';
+import { sanitizeHtml, isSafeUrl } from '../utils/sanitizeHtml';
 
 export default function AdSlot({ group = 'A', className = '' }) {
   const [ad, setAd] = useState(null);
@@ -35,7 +36,7 @@ export default function AdSlot({ group = 'A', className = '' }) {
         <span>PARTNER_SPOTLIGHT // GROUP_{group.toUpperCase()}</span>
         {data.target_url && (
           <a
-            href={data.target_url}
+            href={isSafeUrl(data.target_url) ? data.target_url : '#'}
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300"
@@ -48,7 +49,7 @@ export default function AdSlot({ group = 'A', className = '' }) {
 
       {hasBanner && (
         <a
-          href={data.target_url || '#'}
+          href={isSafeUrl(data.target_url) ? data.target_url : '#'}
           target="_blank"
           rel="noopener noreferrer sponsored"
           className="block overflow-hidden rounded border border-slate-800 hover:border-sky-500/40 transition"
@@ -64,7 +65,7 @@ export default function AdSlot({ group = 'A', className = '' }) {
       {hasSnippet && (
         <div
           className="text-sm text-slate-300 prose prose-invert max-w-none"
-          dangerouslySetInnerHTML={{ __html: data.main_body }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.main_body) }}
         />
       )}
     </aside>

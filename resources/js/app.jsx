@@ -19,6 +19,7 @@ import Products from './pages/Products';
 import Contact from './pages/Contact';
 import Login from './pages/Admin/Login';
 import RedirectManager from './pages/Admin/RedirectManager';
+import SecuritySettings from './pages/Admin/SecuritySettings';
 
 export default function App() {
   return (
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="leads" element={<LeadList />} />
               <Route path="dynamic-content" element={<DynamicContent />} />
               <Route path="redirects" element={<RedirectManager />} />
+              <Route path="security" element={<SecuritySettings />} />
             </Route>
           </Route>
         </Routes>

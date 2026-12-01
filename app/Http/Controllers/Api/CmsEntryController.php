@@ -13,14 +13,22 @@ use App\Services\CmsDataTransformer;
 
 class CmsEntryController extends Controller
 {
-    public function index(string $schemaSlug)
+    public function index(Request $request, string $schemaSlug)
     {
-        $schema = CmsSchema::where('slug', $schemaSlug)->firstOrFail();
+        $isAdmin = $request->is('api/admin/*');
+
+        $schemaQuery = CmsSchema::where('slug', $schemaSlug);
+        if (!$isAdmin) {
+            $schemaQuery->where('is_public', true);
+        }
+        $schema = $schemaQuery->firstOrFail();
 
         $query = CmsEntry::where('schema_id', $schema->id)->orderBy('updated_at', 'desc');
 
-        if (request()->has('published')) {
-            $query->where('is_published', request('published') === '1');
+        if (!$isAdmin) {
+            $query->where('is_published', true);
+        } elseif ($request->has('published')) {
+            $query->where('is_published', $request->query('published') === '1');
         }
 
         return response()->json($query->get());
@@ -76,9 +84,10 @@ class CmsEntryController extends Controller
 
     public function show(string $schemaSlug, string $entrySlug)
     {
-        $schema = CmsSchema::where('slug', $schemaSlug)->firstOrFail();
+        $schema = CmsSchema::where('slug', $schemaSlug)->where('is_public', true)->firstOrFail();
         $entry = CmsEntry::where('schema_id', $schema->id)
             ->where('slug', $entrySlug)
+            ->where('is_published', true)
             ->firstOrFail();
 
         return response()->json($entry);
@@ -145,13 +154,22 @@ class CmsEntryController extends Controller
         return response()->json(null, 204);
     }
 
-    public function themeIndex(string $schemaSlug)
+    public function themeIndex(Request $request, string $schemaSlug)
     {
-        $schema = CmsSchema::where('slug', $schemaSlug)->firstOrFail();
+        $isAdmin = $request->is('api/admin/*');
+
+        $schemaQuery = CmsSchema::where('slug', $schemaSlug);
+        if (!$isAdmin) {
+            $schemaQuery->where('is_public', true);
+        }
+        $schema = $schemaQuery->firstOrFail();
 
         $query = CmsEntry::where('schema_id', $schema->id)->orderBy('updated_at', 'desc');
-        if (request()->has('published')) {
-            $query->where('is_published', request('published') === '1');
+
+        if (!$isAdmin) {
+            $query->where('is_published', true);
+        } elseif ($request->has('published')) {
+            $query->where('is_published', $request->query('published') === '1');
         }
 
         $transformed = $query->get()->map(
@@ -163,9 +181,10 @@ class CmsEntryController extends Controller
 
     public function themeShow(string $schemaSlug, string $entrySlug)
     {
-        $schema = CmsSchema::where('slug', $schemaSlug)->firstOrFail();
+        $schema = CmsSchema::where('slug', $schemaSlug)->where('is_public', true)->firstOrFail();
         $entry = CmsEntry::where('schema_id', $schema->id)
             ->where('slug', $entrySlug)
+            ->where('is_published', true)
             ->firstOrFail();
 
         return response()->json(
