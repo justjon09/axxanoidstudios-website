@@ -2,14 +2,44 @@ import React, { useState } from 'react';
 import { Image as ImageIcon, Lock, X } from 'lucide-react';
 import MediaManagerModal from './MediaManagerModal';
 
+const extractInOptions = (rules) => {
+  if (!rules) return null;
+  const match = rules.match(/(?:^|\|)in:([^|]+)/);
+  if (!match) return null;
+  return match[1].split(',').map((opt) => opt.trim()).filter(Boolean);
+};
+
+const parseJsonArrayInput = (raw) => {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) return parsed;
+    } catch (_) {
+      // Fall back to comma-separated parsing while typing
+    }
+  }
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
 const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
   const [activeMediaField, setActiveMediaField] = useState(null);
+  const [jsonDrafts, setJsonDrafts] = useState({});
 
   const handleMediaSelect = (mediaItem) => {
-    if (activeMediaField) {
-      onChange(activeMediaField, mediaItem.file_path);
-      setActiveMediaField(null);
-    }
+    if (!activeMediaField) return;
+    const fieldDef = schema?.fields?.find((f) => f.handle === activeMediaField);
+    const expectsId =
+      fieldDef?.validation_rules?.includes('integer') ||
+      fieldDef?.validation_rules?.includes('exists:media') ||
+      activeMediaField.endsWith('_id');
+
+    onChange(activeMediaField, expectsId ? mediaItem.id : mediaItem.file_path);
+    setActiveMediaField(null);
   };
 
   return (
@@ -26,7 +56,7 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
           </span>
         </div>
         <textarea
-          rows={7}
+          rows={6}
           placeholder="Primary narrative content, HTML, or markdown body..."
           className="w-full px-3 py-2.5 rounded bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:border-sky-500 focus:outline-none"
           value={formData.main_body || ''}
@@ -44,6 +74,8 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
           {schema.fields.map((field) => {
             const value = formData[field.handle];
             const isRequired = field.validation_rules?.includes('required');
+            const enumOptions = extractInOptions(field.validation_rules);
+            const isDate = field.validation_rules?.split('|').includes('date');
 
             return (
               <div key={field.id} className="space-y-1.5">
@@ -60,44 +92,96 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
                   </span>
                 </div>
 
-                {field.field_type === 'text' && (
+                {/* TEXT (auto-renders <select> for `in:...` rules or date input for `date` rules) */}
+                {field.field_type === 'text' && enumOptions ? (
+                  <select
+                    required={isRequired}
+                    value={value || ''}
+                    onChange={(e) => onChange(field.handle, e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:border-sky-500 focus:outline-none"
+                  >
+                    <option value="">Select {field.label}...</option>
+                    {enumOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                ) : field.field_type === 'text' ? (
                   <input
-                    type="text"
+                    type={isDate ? 'date' : 'text'}
                     required={isRequired}
                     value={value || ''}
                     onChange={(e) => onChange(field.handle, e.target.value)}
                     className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm text-white focus:border-sky-500 focus:outline-none"
                   />
-                )}
+                ) : null}
 
-                {(field.field_type === 'textarea' ||
-                  field.field_type === 'wysiwyg' ||
-                  field.field_type === 'json') && (
+                {/* TEXTAREA */}
+                {field.field_type === 'textarea' && (
                   <textarea
-                    rows={field.field_type === 'wysiwyg' ? 6 : 4}
+                    rows={4}
                     required={isRequired}
-                    value={typeof value === 'object' ? JSON.stringify(value, null, 2) : value || ''}
+                    value={value || ''}
                     onChange={(e) => onChange(field.handle, e.target.value)}
-                    placeholder={
-                      field.field_type === 'json'
-                        ? 'Enter JSON payload or comma-separated list...'
-                        : ''
-                    }
                     className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:border-sky-500 focus:outline-none"
                   />
                 )}
 
+                {/* WYSIWYG / RICH HTML */}
+                {field.field_type === 'wysiwyg' && (
+                  <textarea
+                    rows={7}
+                    required={isRequired}
+                    value={value || ''}
+                    onChange={(e) => onChange(field.handle, e.target.value)}
+                    placeholder="Enter HTML or formatted narrative content..."
+                    className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:border-sky-500 focus:outline-none"
+                  />
+                )}
+
+                {/* JSON / ARRAY */}
+                {field.field_type === 'json' && (
+                  <textarea
+                    rows={3}
+                    required={isRequired}
+                    value={
+                      jsonDrafts[field.handle] !== undefined
+                        ? jsonDrafts[field.handle]
+                        : Array.isArray(value)
+                        ? value.join(', ')
+                        : value && typeof value === 'object'
+                        ? JSON.stringify(value)
+                        : value || ''
+                    }
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setJsonDrafts((prev) => ({ ...prev, [field.handle]: raw }));
+                      onChange(field.handle, parseJsonArrayInput(raw));
+                    }}
+                    placeholder="Comma-separated items (e.g., Laravel 11, React 19, MariaDB) or JSON array"
+                    className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:border-sky-500 focus:outline-none"
+                  />
+                )}
+
+                {/* NUMBER */}
                 {field.field_type === 'number' && (
                   <input
                     type="number"
                     step="any"
                     required={isRequired}
                     value={value ?? ''}
-                    onChange={(e) => onChange(field.handle, e.target.value)}
+                    onChange={(e) =>
+                      onChange(
+                        field.handle,
+                        e.target.value === '' ? null : Number(e.target.value)
+                      )
+                    }
                     className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:border-sky-500 focus:outline-none"
                   />
                 )}
 
+                {/* TOGGLE / BOOLEAN */}
                 {(field.field_type === 'boolean' || field.field_type === 'toggle') && (
                   <label className="inline-flex items-center gap-2.5 pt-1 cursor-pointer">
                     <input
@@ -112,14 +196,24 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
                   </label>
                 )}
 
+                {/* MEDIA (Supports both Media ID and URL path) */}
                 {field.field_type === 'media' && (
                   <div className="space-y-2">
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        placeholder="/storage/uploads/..."
-                        value={value || ''}
-                        onChange={(e) => onChange(field.handle, e.target.value)}
+                        placeholder="Select from Media Library..."
+                        value={value ?? ''}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          const expectsId =
+                            field.validation_rules?.includes('integer') ||
+                            field.handle.endsWith('_id');
+                          onChange(
+                            field.handle,
+                            expectsId ? (v === '' ? null : Number(v)) : v
+                          );
+                        }}
                         className="flex-1 px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm font-mono text-slate-200 focus:border-sky-500 focus:outline-none"
                       />
                       <button
@@ -130,10 +224,10 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
                         <ImageIcon className="w-4 h-4" />
                         <span>Media Library</span>
                       </button>
-                      {value && (
+                      {value !== null && value !== undefined && value !== '' && (
                         <button
                           type="button"
-                          onClick={() => onChange(field.handle, '')}
+                          onClick={() => onChange(field.handle, null)}
                           className="p-2 rounded bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition cursor-pointer"
                           title="Clear media"
                         >
@@ -141,7 +235,7 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
                         </button>
                       )}
                     </div>
-                    {value && (
+                    {typeof value === 'string' && value.startsWith('/') && (
                       <div className="p-2 rounded border border-slate-800 bg-slate-950 inline-block">
                         <img
                           src={value}
@@ -204,12 +298,13 @@ const DynamicFormBuilder = ({ schema, formData = {}, onChange }) => {
           </div>
           <textarea
             rows={2}
-            placeholder="Defaults to entry summary or main_body excerpt..."
+            placeholder="Defaults to meta_description / executive_summary excerpt..."
             value={formData.seo_description || ''}
             onChange={(e) => onChange('seo_description', e.target.value)}
             className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm text-white focus:border-sky-500 focus:outline-none"
           />
         </div>
+
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-mono text-slate-300">Open Graph Image</label>

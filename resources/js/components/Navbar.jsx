@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal, Shield, Cpu, Briefcase, Mail } from 'lucide-react';
+import { Terminal, Shield, Cpu, Briefcase, Mail, Menu, X } from 'lucide-react';
 
 export default function Navbar() {
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const navLinks = [
     { name: 'Work', path: '/work', icon: Briefcase },
     { name: 'Services', path: '/services', icon: Cpu },
@@ -11,14 +13,23 @@ export default function Navbar() {
     { name: 'Contact', path: '/contact', icon: Mail },
   ];
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
   return (
-    <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <header className="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 font-mono text-lg font-bold tracking-tight text-white hover:text-sky-400 transition">
-          <Terminal className="w-5 h-5 text-sky-400" />
+        <Link
+          to="/"
+          className="flex items-center gap-2 font-mono text-base sm:text-lg font-bold tracking-tight text-white hover:text-sky-400 transition"
+        >
+          <Terminal className="w-5 h-5 text-sky-400 shrink-0" />
           <span>AXXANOID_STUDIOS</span>
         </Link>
-        <nav className="flex items-center gap-6">
+
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-6">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = location.pathname.startsWith(link.path);
@@ -43,7 +54,52 @@ export default function Navbar() {
             <span>SYS_ADMIN</span>
           </Link>
         </nav>
+
+        {/* Mobile Hamburger Button */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
+          className="md:hidden p-2 rounded border border-slate-800 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-700 transition cursor-pointer"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {mobileOpen && (
+        <nav className="md:hidden border-t border-slate-800 bg-slate-950 px-6 py-4 space-y-2">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const isActive = location.pathname.startsWith(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded text-sm font-medium transition ${
+                  isActive
+                    ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{link.name}</span>
+              </Link>
+            );
+          })}
+
+          <div className="pt-2 border-t border-slate-800/80">
+            <Link
+              to="/admin"
+              className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded border border-slate-700 bg-slate-900 text-xs font-mono text-slate-200 hover:border-sky-500 hover:text-sky-400 transition"
+            >
+              <Shield className="w-4 h-4 text-sky-400" />
+              <span>SYS_ADMIN</span>
+            </Link>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

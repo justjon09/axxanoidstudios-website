@@ -11,10 +11,10 @@ import EntryList from './pages/Admin/EntryList';
 import LeadList from './pages/Admin/LeadList';
 import SchemaBuilder from './pages/Admin/SchemaBuilder';
 import Home from './pages/Home';
-import Work from './pages/Work';
-import WorkDetail from './pages/WorkDetail';
 import ServicesTemplates from './Theme/Templates/servicestemplates';
 import ServiceTemplate from './Theme/Templates/ServiceTemplate';
+import WhitePaperTemplates from './Theme/Templates/whitepapertemplates';
+import WhitePaperTemplate from './Theme/Templates/WhitePaperTemplate';
 import Products from './pages/Products';
 import Contact from './pages/Contact';
 import Login from './pages/Admin/Login';
@@ -27,8 +27,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<Home />} />
-            <Route path="work" element={<Work />} />
-            <Route path="work/:slug" element={<WorkDetail />} />
+            <Route path="work" element={<WhitePaperTemplates />} />
+            <Route path="work/:slug" element={<WhitePaperTemplate />} />
             <Route path="services" element={<ServicesTemplates />} />
             <Route path="services/:slug" element={<ServiceTemplate />} />
             <Route path="products" element={<Products />} />
