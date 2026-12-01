@@ -14,6 +14,7 @@ import {
 import SeoHead from '../../components/SeoHead';
 import AdSlot from '../../components/AdSlot';
 import ContentProse from '../Components/ContentProse';
+import { trackEvent } from '../../utils/analytics'
 
 export default function WhitePaperTemplate() {
   const { slug } = useParams();
@@ -48,6 +49,7 @@ export default function WhitePaperTemplate() {
         requirements: `White Paper Download Request: ${entry?.meta?.title} (${slug})`,
       });
       setUnlocked(true);
+      trackEvent('white_paper_unlock', { slug });
     } finally {
       setGateSubmitting(false);
     }
@@ -284,6 +286,7 @@ export default function WhitePaperTemplate() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-semibold transition"
+                onClick={() => trackEvent('white_paper_download', { slug })}
               >
                 <Download className="w-4 h-4" />
                 <span>Download PDF</span>

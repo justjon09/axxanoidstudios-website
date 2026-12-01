@@ -48,4 +48,13 @@ class DashboardController extends Controller
 
         return response()->json($option);
     }
+
+    public function siteConfig()
+    {
+        $ga4 = CmsOption::where('option_key', 'ga4_measurement_id')->value('option_value');
+
+        return response()->json([
+            'ga4_measurement_id' => $ga4 ? trim($ga4) : null,
+        ]);
+    }
 }

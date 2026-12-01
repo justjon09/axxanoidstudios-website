@@ -51,6 +51,22 @@ export default function SecuritySettings() {
     }
   };
 
+  // Add state at top of SecuritySettings:
+  const [ga4Id, setGa4Id] = useState('');
+  const [ga4Saved, setGa4Saved] = useState(false);
+
+  // Inside existing useEffect:
+  axios.get('/api/admin/options/ga4_measurement_id').then((res) => {
+    setGa4Id(res.data?.option_value || '');
+  });
+
+  const handleSaveGa4 = async (e) => {
+    e.preventDefault();
+    await axios.put('/api/admin/options/ga4_measurement_id', { option_value: ga4Id.trim() });
+    setGa4Saved(true);
+    setTimeout(() => setGa4Saved(false), 3000);
+  };
+
   return (
     <div className="space-y-6 max-w-2xl">
       <div className="border-b border-slate-800 pb-4">
@@ -156,6 +172,36 @@ export default function SecuritySettings() {
           </div>
         </form>
       )}
+
+      <form
+        onSubmit={handleSaveGa4}
+        className="p-6 rounded border border-slate-800 bg-slate-900/50 space-y-4"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-sky-400">
+            Google Analytics 4 (GA4) Tracking
+          </h2>
+          {ga4Saved && <span className="text-xs font-mono text-emerald-400">Saved</span>}
+        </div>
+        <p className="text-xs text-slate-400 font-mono">
+          Enter your GA4 Measurement ID (`G-XXXXXXXXXX`). Public views & clicks are tracked; `/admin/*` routes are excluded.
+        </p>
+        <div className="flex gap-3">
+          <input
+            type="text"
+            placeholder="G-XXXXXXXXXX"
+            value={ga4Id}
+            onChange={(e) => setGa4Id(e.target.value)}
+            className="flex-1 px-3 py-2 rounded bg-slate-950 border border-slate-800 text-sm font-mono text-white"
+          />
+          <button
+            type="submit"
+            className="px-5 py-2 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono text-xs font-bold cursor-pointer"
+          >
+            Save GA4 ID
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

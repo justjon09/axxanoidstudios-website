@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import PublicLayout from '../components/PublicLayout';
+import { trackEvent } from '../utils/analytics'
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -51,6 +52,7 @@ export default function Contact() {
           service_category: 'hours',
           requirements: '',
         });
+        trackEvent('lead_submit', { service_category: formData.service_category });
         setErrors({});
         setTimeout(() => {
           setSuccessMessage('');

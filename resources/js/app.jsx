@@ -20,11 +20,13 @@ import Contact from './pages/Contact';
 import Login from './pages/Admin/Login';
 import RedirectManager from './pages/Admin/RedirectManager';
 import SecuritySettings from './pages/Admin/SecuritySettings';
+import AnalyticsTracker from './components/AnalyticsTracker';
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <AnalyticsTracker />
         <Routes>
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<Home />} />

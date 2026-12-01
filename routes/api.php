@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\SeoController;
 use App\Http\Controllers\Api\AdController;
 
 // Public Dynamic Content Endpoints
+Route::get('/site-config', [DashboardController::class, 'siteConfig']);
 Route::get('/content/{schemaSlug}', [CmsEntryController::class, 'index']);
 Route::get('/content/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'show']);
 Route::get('/theme/{schemaSlug}', [CmsEntryController::class, 'themeIndex']);

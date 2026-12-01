@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowRight, Database, Server, Terminal } from 'lucide-react';
 import AdSlot from '../components/AdSlot';
+import { trackEvent } from '../utils/analytics'
 
 export default function Home() {
   const [caseStudies, setCaseStudies] = useState([]);
@@ -36,6 +37,7 @@ export default function Home() {
           <Link
             to="/contact"
             className="px-6 py-3 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition flex items-center gap-2"
+            onClick={() => trackEvent('cta_click', { location: 'home_hero' })}
           >
             <span>Initiate Proposal</span>
             <ArrowRight className="w-4 h-4" />
