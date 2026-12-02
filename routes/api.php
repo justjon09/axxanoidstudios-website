@@ -16,6 +16,8 @@ Route::get('/content/{schemaSlug}', [CmsEntryController::class, 'index']);
 Route::get('/content/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'show']);
 Route::get('/theme/{schemaSlug}', [CmsEntryController::class, 'themeIndex']);
 Route::get('/theme/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'themeShow']);
+Route::get('/theme-blueprint/{schemaSlug}', [CmsEntryController::class, 'themeBlueprint']);
+Route::get('/theme-blueprint/{schemaSlug}/{entrySlug}', [CmsEntryController::class, 'themeBlueprintShow']);
 Route::middleware(['throttle:10,1'])
     ->post('/leads', [LeadController::class, 'store']);
 Route::get('/ads/{group}', [AdController::class, 'byGroup']);

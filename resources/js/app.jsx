@@ -21,6 +21,8 @@ import Login from './pages/Admin/Login';
 import RedirectManager from './pages/Admin/RedirectManager';
 import SecuritySettings from './pages/Admin/SecuritySettings';
 import AnalyticsTracker from './components/AnalyticsTracker';
+import DefaultTemplates from './Theme/Templates/DefaultTemplates';
+import DefaultTemplate from './Theme/Templates/DefaultTemplate';
 
 export default function App() {
   return (
@@ -36,6 +38,10 @@ export default function App() {
             <Route path="services/:slug" element={<ServiceTemplate />} />
             <Route path="products" element={<Products />} />
             <Route path="contact" element={<Contact />} />
+
+            {/* TODO: verifiy intention :  Un-Comment and replace schemaSlug to view all fields of new scheme DEV
+            <Route path=":schemaSlug" element={<DefaultTemplates />} />
+            <Route path=":schemaSlug/:slug" element={<DefaultTemplate />} /> */}
             <Route
               path="*"
               element={

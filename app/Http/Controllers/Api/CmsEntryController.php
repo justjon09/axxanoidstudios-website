@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Services\CmsDataTransformer;
+use App\Models\Media;
 
 class CmsEntryController extends Controller
 {
@@ -190,5 +191,73 @@ class CmsEntryController extends Controller
         return response()->json(
             CmsDataTransformer::transform($entry, $schema->slug)
         );
+    }
+
+    public function themeBlueprint(Request $request, string $schemaSlug)
+    {
+        $schema = CmsSchema::with('fields')
+            ->where('slug', $schemaSlug)
+            ->where('is_public', true)
+            ->firstOrFail();
+
+        $entries = CmsEntry::where('schema_id', $schema->id)
+            ->where('is_published', true)
+            ->orderBy('updated_at', 'desc')
+            ->get()
+            ->map(fn (CmsEntry $entry) => $this->attachResolvedMedia($entry, $schema));
+
+        return response()->json([
+            'schema' => $schema,
+            'entries' => $entries,
+        ]);
+    }
+
+    public function themeBlueprintShow(string $schemaSlug, string $entrySlug)
+    {
+        $schema = CmsSchema::with('fields')
+            ->where('slug', $schemaSlug)
+            ->where('is_public', true)
+            ->firstOrFail();
+
+        $entry = CmsEntry::where('schema_id', $schema->id)
+            ->where('slug', $entrySlug)
+            ->where('is_published', true)
+            ->firstOrFail();
+
+        return response()->json([
+            'schema' => $schema,
+            'entry' => $this->attachResolvedMedia($entry, $schema),
+        ]);
+    }
+
+    private function attachResolvedMedia(CmsEntry $entry, CmsSchema $schema): array
+    {
+        $transformed = CmsDataTransformer::transform($entry, $schema->slug);
+        $mediaMap = [];
+
+        foreach ($schema->fields as $field) {
+            if ($field->field_type === 'media') {
+                $val = $transformed['raw'][$field->handle] ?? null;
+                if (is_numeric($val)) {
+                    $media = Media::find((int) $val);
+                    if ($media) {
+                        $mediaMap[$field->handle] = [
+                            'file_path' => $media->file_path,
+                            'file_name' => $media->file_name,
+                            'mime_type' => $media->mime_type,
+                        ];
+                    }
+                } elseif (is_string($val) && $val !== '') {
+                    $mediaMap[$field->handle] = [
+                        'file_path' => $val,
+                        'file_name' => basename($val),
+                        'mime_type' => preg_match('/\.(jpg|jpeg|png|webp|gif|svg)$/i', $val) ? 'image/*' : 'application/octet-stream',
+                    ];
+                }
+            }
+        }
+
+        $transformed['resolved_media'] = $mediaMap;
+        return $transformed;
     }
 }
