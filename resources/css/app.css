@@ -18,3 +18,53 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
 }
+
+.service-banner {
+  position: sticky;
+  top: 0;
+  height: auto;
+  animation: collapse-service-banner linear both;
+  animation-timeline: scroll();
+  animation-range: 140px 180px;
+}
+
+@keyframes collapse-service-banner {
+  to {
+    top: 64;
+    height: 64px;
+  }
+}
+
+.service-card {
+  animation: lock-service-card linear both;
+  animation-timeline: scroll();
+  animation-range: 140px 180px;
+}
+
+@keyframes lock-service-card {
+  to {
+    background-color: var(--bg-base);
+  }
+}
+
+.service-card-pull {
+  animation: collapse-service linear both;
+  animation-timeline: scroll();
+  animation-range: 140px 160px;
+}
+
+@keyframes collapse-service {
+  to {
+    height: 0;
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-banner, .service-card, .service-card-pull {
+    animation: none;
+  }
+}

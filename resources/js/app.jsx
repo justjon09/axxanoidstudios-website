@@ -15,14 +15,15 @@ import ServicesTemplates from './Theme/Templates/servicestemplates';
 import ServiceTemplate from './Theme/Templates/ServiceTemplate';
 import WhitePaperTemplates from './Theme/Templates/whitepapertemplates';
 import WhitePaperTemplate from './Theme/Templates/WhitePaperTemplate';
+import DefaultTemplates from './Theme/Templates/DefaultTemplates';
+import DefaultTemplate from './Theme/Templates/DefaultTemplate';
+import TaskTemplate from './Theme/Templates/TaskTemplate';
 import Products from './pages/Products';
 import Contact from './pages/Contact';
 import Login from './pages/Admin/Login';
 import RedirectManager from './pages/Admin/RedirectManager';
 import SecuritySettings from './pages/Admin/SecuritySettings';
 import AnalyticsTracker from './components/AnalyticsTracker';
-import DefaultTemplates from './Theme/Templates/DefaultTemplates';
-import DefaultTemplate from './Theme/Templates/DefaultTemplate';
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="work" element={<WhitePaperTemplates />} />
             <Route path="work/:slug" element={<WhitePaperTemplate />} />
             <Route path="services" element={<ServicesTemplates />} />
+            <Route path="services/tasks/:slug" element={<TaskTemplate />} />
             <Route path="services/:slug" element={<ServiceTemplate />} />
             <Route path="products" element={<Products />} />
             <Route path="contact" element={<Contact />} />

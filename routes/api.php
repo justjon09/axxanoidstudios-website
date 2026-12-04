@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\SeoController;
 use App\Http\Controllers\Api\AdController;
+use App\Http\Middleware\VerifyRemoteApiKey;
+use App\Http\Controllers\Api\RemoteTaskController;
 
 // Public Dynamic Content Endpoints
 Route::get('/site-config', [DashboardController::class, 'siteConfig']);
@@ -69,5 +71,15 @@ Route::prefix('admin')
         Route::post('/2fa/setup', [AuthController::class, 'setupTwoFactor']);
         Route::post('/2fa/confirm', [AuthController::class, 'confirmTwoFactor']);
         Route::post('/2fa/disable', [AuthController::class, 'disableTwoFactor']);
+    }
+);
+
+Route::prefix('remote')
+    ->middleware([VerifyRemoteApiKey::class, 'throttle:60,1'])
+    ->group(function () {
+        Route::post('/tasks', [RemoteTaskController::class, 'storeTask']);
+        Route::get('/task-leads', [RemoteTaskController::class, 'pollLeads']);
+        Route::patch('/task-leads/{id}', [RemoteTaskController::class, 'updateLeadStatus']);
+        Route::get('/task-use', [RemoteTaskController::class, 'taskUse']);
     }
 );

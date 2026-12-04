@@ -26,12 +26,25 @@ class LeadController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
+        $taskSlug = $request->input('task_slug');
+        $taskInput = $request->input('input');
+
+        $transcript = null;
+        if ($taskSlug || $taskInput) {
+            $transcript = json_encode([
+                'task_slug' => $taskSlug,
+                'task_title' => $request->input('task_title'),
+                'input' => $taskInput,
+            ]);
+        }
+
         $lead = Lead::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'company' => $request->input('company'),
             'service_category' => $request->input('service_category', 'hours'),
-            'requirements' => $request->input('requirements'),
+            'requirements' => $request->input('requirements') ?: $taskInput,
+            'transcript' => $transcript,
             'status' => 'new',
         ]);
 

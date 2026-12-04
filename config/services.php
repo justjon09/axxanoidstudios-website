@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'tasks' => [
+        'api_key' => env('TASKS_API_KEY'),
+    ],
+    
 ];
