@@ -57,7 +57,7 @@ export default function OperationalFlow({
         </div>
 
         {/* Flowchart Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 relative">
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 relative">
           {steps.map((step, index) => {
             const isFirst = index === 0;
             const isLast = index === steps.length - 1;
