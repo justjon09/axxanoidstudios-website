@@ -10,7 +10,9 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\SeoController;
 use App\Http\Controllers\Api\AdController;
 use App\Http\Middleware\VerifyRemoteApiKey;
+use App\Http\Middleware\VerifyYoursTruly;
 use App\Http\Controllers\Api\RemoteTaskController;
+use App\Http\Controllers\Api\RegisterController;
 
 // Public Dynamic Content Endpoints
 Route::get('/site-config', [DashboardController::class, 'siteConfig']);
@@ -81,5 +83,12 @@ Route::prefix('remote')
         Route::get('/task-leads', [RemoteTaskController::class, 'pollLeads']);
         Route::patch('/task-leads/{id}', [RemoteTaskController::class, 'updateLeadStatus']);
         Route::get('/task-use', [RemoteTaskController::class, 'taskUse']);
+    }
+);
+
+Route::prefix('axx')
+    ->middleware([VerifyYoursTruly::class, 'throttle:60,1'])
+    ->group(function () {
+        Route::post('/register', [RegisterController::class, 'store']);
     }
 );
