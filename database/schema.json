@@ -708,7 +708,7 @@
             {
                 "name": "service_category",
                 "type_name": "enum",
-                "type": "enum('hours','task','project', 'agent_task')",
+                "type": "enum('hours','task','project','agent_task')",
                 "collation": "utf8mb4_unicode_ci",
                 "nullable": false,
                 "default": null,
