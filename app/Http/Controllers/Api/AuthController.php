@@ -23,6 +23,10 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->firstOrFail();
 
+        if ($user->id !== 1) {
+            return response()->json(['message' => 'Invalid credentials'], 422);
+        }
+
         if ($user->two_factor_confirmed_at && $user->two_factor_secret) {
             $request->session()->put('2fa_user_id', $user->id);
             $request->session()->put('2fa_remember', $request->boolean('remember'));

@@ -17,7 +17,7 @@ class VerifyRemoteApiKey
 
         if (!$configuredKey || !$providedKey || !hash_equals($configuredKey, $providedKey)) {
 
-            if (!Auth::validate([
+            if (!$providedUser || !$providedKey || !Auth::validate([
                 'name' => $providedUser,
                 'password' => $providedKey,
             ])) {
