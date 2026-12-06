@@ -25,6 +25,8 @@ Route::get('/theme-blueprint/{schemaSlug}/{entrySlug}', [CmsEntryController::cla
 Route::middleware(['throttle:10,1'])
     ->post('/leads', [LeadController::class, 'store']);
 Route::get('/ads/{group}', [AdController::class, 'byGroup']);
+Route::get('/track/open/{token}', [LeadController::class, 'trackOpen']);
+Route::get('/track/click/{token}', [LeadController::class, 'trackClick']);
 
 // Admin CMS Endpoints
 Route::middleware(['web', 'throttle:5,1'])
@@ -62,6 +64,10 @@ Route::prefix('admin')
         Route::get('/media', [MediaController::class, 'index']);
         Route::post('/media/upload', [MediaController::class, 'upload']);
         Route::get('/leads', [LeadController::class, 'index']);
+        Route::get('/leads/{id}', [LeadController::class, 'show']);
+        Route::put('/leads/{id}', [LeadController::class, 'update']);
+        Route::post('/leads/{id}/notes', [LeadController::class, 'storeNote']);
+        Route::post('/leads/{id}/emails', [LeadController::class, 'sendEmail']);
 
         // SEO & 301 Redirects
         Route::get('/redirects', [SeoController::class, 'index']);
@@ -82,6 +88,8 @@ Route::prefix('remote')
         Route::post('/tasks', [RemoteTaskController::class, 'storeTask']);
         Route::get('/task-leads', [RemoteTaskController::class, 'pollLeads']);
         Route::patch('/task-leads/{id}', [RemoteTaskController::class, 'updateLeadStatus']);
+        Route::post('/task-leads/{id}/notes', [RemoteTaskController::class, 'addLeadNote']);
+        Route::post('/task-leads/{id}/emails', [RemoteTaskController::class, 'sendLeadEmail']);
         Route::get('/task-use', [RemoteTaskController::class, 'taskUse']);
     }
 );

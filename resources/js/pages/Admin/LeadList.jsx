@@ -1,43 +1,73 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Users, Eye, X } from 'lucide-react';
+import { Users, ArrowRight } from 'lucide-react';
+
+const STATUS_OPTIONS = ['all', 'new', 'reviewed', 'dispatched', 'closed'];
+
+const STATUS_STYLES = {
+  new: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
+  reviewed: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+  dispatched: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+  closed: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+};
 
 const LeadList = () => {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedLead, setSelectedLead] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => {
     axios
       .get('/api/admin/leads')
-      .then((response) => {
-        setLeads(Array.isArray(response.data) ? response.data : []);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+      .then((res) => setLeads(Array.isArray(res.data) ? res.data : []))
+      .finally(() => setLoading(false));
   }, []);
+
+  const filteredLeads =
+    statusFilter === 'all'
+      ? leads
+      : leads.filter((l) => (l.status || 'new') === statusFilter);
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-800 pb-4">
-        <h1 className="text-2xl font-bold text-white font-mono flex items-center gap-2">
-          <Users className="w-5 h-5 text-sky-400" />
-          <span>INBOUND_LEADS // CRM INTAKE</span>
-        </h1>
-        <p className="text-xs text-slate-400 font-mono mt-1">
-          Client proposals submitted via `/contact` (`POST /api/leads`).
-        </p>
+      <div className="border-b border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white font-mono flex items-center gap-2">
+            <Users className="w-5 h-5 text-sky-400" />
+            <span>INBOUND_LEADS // CRM INTAKE</span>
+          </h1>
+          <p className="text-xs text-slate-400 font-mono mt-1">
+            Client proposals & agent task requests (`POST /api/leads`).
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {STATUS_OPTIONS.map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`px-2.5 py-1 rounded text-xs font-mono uppercase transition cursor-pointer ${
+                statusFilter === st
+                  ? 'bg-sky-500 text-slate-950 font-semibold'
+                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="rounded border border-slate-800 bg-slate-900/50 overflow-hidden">
+      <div className="rounded border border-slate-800 bg-slate-900/50 overflow-x-auto">
         {loading ? (
           <div className="p-8 text-center font-mono text-xs text-slate-500">
             Loading inbound leads...
           </div>
-        ) : leads.length === 0 ? (
+        ) : filteredLeads.length === 0 ? (
           <div className="p-10 text-center font-mono text-xs text-slate-500">
-            No inbound leads recorded yet.
+            No inbound leads match this status.
           </div>
         ) : (
           <table className="w-full text-left border-collapse">
@@ -46,76 +76,56 @@ const LeadList = () => {
                 <th className="py-3 px-4">Prospect</th>
                 <th className="py-3 px-4">Company</th>
                 <th className="py-3 px-4">Category</th>
+                <th className="py-3 px-4">Estimate</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Submitted</th>
-                <th className="py-3 px-4 text-right">Scope</th>
+                <th className="py-3 px-4 text-right">Manage</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/80 text-sm">
-              {leads.map((lead) => (
-                <tr key={lead.id} className="hover:bg-slate-800/30 transition">
-                  <td className="py-3 px-4">
-                    <div className="font-medium text-white">{lead.name}</div>
-                    <div className="text-xs font-mono text-sky-400">{lead.email}</div>
-                  </td>
-                  <td className="py-3 px-4 text-slate-300">{lead.company || '—'}</td>
-                  <td className="py-3 px-4 font-mono text-xs text-slate-300">
-                    {lead.service_category}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-sky-500/10 text-sky-400 border border-sky-500/30">
-                      {lead.status || 'new'}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 font-mono text-xs text-slate-400">
-                    {lead.created_at ? new Date(lead.created_at).toLocaleDateString() : '—'}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedLead(lead)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-slate-200 font-mono text-xs transition cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Inspect</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {filteredLeads.map((lead) => {
+                const st = lead.status || 'new';
+                return (
+                  <tr key={lead.id} className="hover:bg-slate-800/30 transition">
+                    <td className="py-3 px-4">
+                      <div className="font-medium text-white">{lead.name}</div>
+                      <div className="text-xs font-mono text-sky-400">{lead.email}</div>
+                    </td>
+                    <td className="py-3 px-4 text-slate-300">{lead.company || '—'}</td>
+                    <td className="py-3 px-4 font-mono text-xs text-slate-300">
+                      {lead.service_category}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-emerald-400">
+                      {lead.quote_estimate ? `$${Number(lead.quote_estimate).toLocaleString()}` : '—'}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono border ${
+                          STATUS_STYLES[st] || STATUS_STYLES.new
+                        }`}
+                      >
+                        {st}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-slate-400">
+                      {lead.created_at ? new Date(lead.created_at).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <Link
+                        to={`/admin/leads/${lead.id}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-slate-200 font-mono text-xs transition"
+                      >
+                        <span>Open</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
       </div>
-
-      {selectedLead && (
-        <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-lg max-w-2xl w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-white">{selectedLead.name}</h2>
-                <p className="text-xs font-mono text-sky-400">
-                  {selectedLead.email} {selectedLead.company ? `// ${selectedLead.company}` : ''}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedLead(null)}
-                className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="space-y-2">
-              <div className="text-xs font-mono text-slate-400 uppercase">
-                Requirements ({selectedLead.service_category})
-              </div>
-              <div className="p-4 rounded bg-slate-950 border border-slate-800 text-sm text-slate-200 whitespace-pre-wrap">
-                {selectedLead.requirements}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

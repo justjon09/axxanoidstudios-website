@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal, Shield, Cpu, Briefcase, Mail, Menu, X } from 'lucide-react';
+import { Terminal, Shield, Cpu, Briefcase, Mail, Menu, X, Zap } from 'lucide-react';
 
 export default function Navbar() {
   const location = useLocation();
@@ -9,6 +9,7 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Work', path: '/work', icon: Briefcase },
     { name: 'Services', path: '/services', icon: Cpu },
+    { name: 'Tasks', path: '/tasks', icon: Zap },
     { name: 'Products', path: '/products', icon: Terminal },
     { name: 'Contact', path: '/contact', icon: Mail },
   ];
@@ -32,7 +33,13 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-6">
           {navLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = location.pathname.startsWith(link.path);
+            const isActive =
+              link.path === '/tasks'
+                ? location.pathname.startsWith('/tasks') || location.pathname.startsWith('/services/tasks')
+                : link.path === '/services'
+                ? location.pathname.startsWith('/services') && !location.pathname.startsWith('/services/tasks')
+                : location.pathname.startsWith(link.path);
+            
             return (
               <Link
                 key={link.path}
@@ -72,7 +79,12 @@ export default function Navbar() {
         <nav className="md:hidden border-t border-slate-800 bg-slate-950 px-6 py-4 space-y-2">
           {navLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = location.pathname.startsWith(link.path);
+            const isActive =
+              link.path === '/tasks'
+                ? location.pathname.startsWith('/tasks') || location.pathname.startsWith('/services/tasks')
+                : link.path === '/services'
+                ? location.pathname.startsWith('/services') && !location.pathname.startsWith('/services/tasks')
+                : location.pathname.startsWith(link.path);
             return (
               <Link
                 key={link.path}

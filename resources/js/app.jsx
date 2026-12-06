@@ -4,26 +4,28 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import PublicLayout from './components/PublicLayout';
+import AnalyticsTracker from './components/AnalyticsTracker';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import DynamicContent from './pages/Admin/DynamicContent';
 import EntryEditor from './pages/Admin/EntryEditor';
 import EntryList from './pages/Admin/EntryList';
 import LeadList from './pages/Admin/LeadList';
 import SchemaBuilder from './pages/Admin/SchemaBuilder';
+import Login from './pages/Admin/Login';
+import LeadDetail from './pages/Admin/LeadDetail';
+import RedirectManager from './pages/Admin/RedirectManager';
+import SecuritySettings from './pages/Admin/SecuritySettings';
 import Home from './pages/Home';
+import Products from './pages/Products';
+import Contact from './pages/Contact';
 import ServicesTemplates from './Theme/Templates/servicestemplates';
 import ServiceTemplate from './Theme/Templates/ServiceTemplate';
 import WhitePaperTemplates from './Theme/Templates/whitepapertemplates';
 import WhitePaperTemplate from './Theme/Templates/WhitePaperTemplate';
+import TaskTemplates from './Theme/Templates/tasktemplates';
+import TaskTemplate from './Theme/Templates/TaskTemplate';
 import DefaultTemplates from './Theme/Templates/DefaultTemplates';
 import DefaultTemplate from './Theme/Templates/DefaultTemplate';
-import TaskTemplate from './Theme/Templates/TaskTemplate';
-import Products from './pages/Products';
-import Contact from './pages/Contact';
-import Login from './pages/Admin/Login';
-import RedirectManager from './pages/Admin/RedirectManager';
-import SecuritySettings from './pages/Admin/SecuritySettings';
-import AnalyticsTracker from './components/AnalyticsTracker';
 
 export default function App() {
   return (
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="work" element={<WhitePaperTemplates />} />
             <Route path="work/:slug" element={<WhitePaperTemplate />} />
             <Route path="services" element={<ServicesTemplates />} />
+            <Route path="tasks" element={<TaskTemplates />} />
             <Route path="services/tasks/:slug" element={<TaskTemplate />} />
             <Route path="services/:slug" element={<ServiceTemplate />} />
             <Route path="products" element={<Products />} />
@@ -64,6 +67,7 @@ export default function App() {
               <Route path="entries/:schemaSlug/new" element={<EntryEditor />} />
               <Route path="entries/:schemaSlug/:id" element={<EntryEditor />} />
               <Route path="leads" element={<LeadList />} />
+              <Route path="leads/:id" element={<LeadDetail />} />
               <Route path="dynamic-content" element={<DynamicContent />} />
               <Route path="redirects" element={<RedirectManager />} />
               <Route path="security" element={<SecuritySettings />} />

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\CmsEntry;
 use App\Models\CmsSchema;
 use App\Models\Lead;
+use App\Models\LeadNote;
+use App\Services\LeadEmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -60,7 +62,8 @@ class RemoteTaskController extends Controller
         $status = $request->query('status', 'new');
         $taskSlug = $request->query('task_slug');
 
-        $query = Lead::where('service_category', 'agent_task')
+        $query = Lead::with(['notes', 'emails'])
+            ->where('service_category', 'agent_task')
             ->orderBy('created_at', 'asc');
 
         if ($status !== 'all') {
@@ -95,6 +98,38 @@ class RemoteTaskController extends Controller
         return response()->json($lead);
     }
 
+    // POST /api/remote/task-leads/{id}/notes
+    public function addLeadNote(Request $request, string $id)
+    {
+        $lead = Lead::where('service_category', 'agent_task')->findOrFail($id);
+        $validated = $request->validate([
+            'note' => 'required|string|max:5000',
+            'author_name' => 'nullable|string|max:100',
+        ]);
+
+        $note = LeadNote::create([
+            'lead_id' => $lead->id,
+            'author_name' => $validated['author_name'] ?? 'Agent',
+            'note' => $validated['note'],
+        ]);
+
+        return response()->json($note, 201);
+    }
+
+    // POST /api/remote/task-leads/{id}/emails
+    public function sendLeadEmail(Request $request, string $id, LeadEmailService $mailer)
+    {
+        $lead = Lead::where('service_category', 'agent_task')->findOrFail($id);
+        $validated = $request->validate([
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string',
+        ]);
+
+        $email = $mailer->sendTrackedEmail($lead, $validated['subject'], $validated['body']);
+
+        return response()->json($email, 201);
+    }
+
     // GET /api/remote/task-use — Machine-readable contract & active task inventory for remote agents
     public function taskUse()
     {
@@ -120,6 +155,11 @@ class RemoteTaskController extends Controller
                     'Content-Type' => 'application/json',
                 ],
             ],
+            'public_routes' => [
+                'tasks_lander' => url('/tasks'),
+                'task_detail_template' => url('/services/tasks/{slug}'),
+                'contact_spec_wizard' => url('/contact'),
+            ],
             'endpoints' => [
                 'create_or_update_task' => [
                     'method' => 'POST',
@@ -138,11 +178,56 @@ class RemoteTaskController extends Controller
                         'status' => 'new | reviewed | dispatched | closed | all (default: new)',
                         'task_slug' => 'optional slug filter',
                     ],
+                    'notes' => 'Returns leads with task_payload, notes[], and emails[].',
                 ],
                 'update_lead_status' => [
                     'method' => 'PATCH',
                     'url' => url('/api/remote/task-leads/{id}'),
                     'body' => ['status' => 'required|in:new,reviewed,dispatched,closed'],
+                ],
+                'add_lead_note' => [
+                    'method' => 'POST',
+                    'url' => url('/api/remote/task-leads/{id}/notes'),
+                    'body' => [
+                        'note' => 'required|string|max:5000',
+                        'author_name' => 'nullable|string|max:100 (defaults to Agent)',
+                    ],
+                ],
+                'send_lead_email' => [
+                    'method' => 'POST',
+                    'url' => url('/api/remote/task-leads/{id}/emails'),
+                    'body' => [
+                        'subject' => 'required|string|max:255',
+                        'body' => 'required|string (http/https URLs are auto-wrapped for click tracking + open pixel)',
+                    ],
+                ],
+            ],
+            'public_intake' => [
+                'endpoint' => [
+                    'method' => 'POST',
+                    'url' => url('/api/leads'),
+                    'throttle' => '10 requests/minute',
+                ],
+                'contact_spec_wizard' => [
+                    'service_category' => 'hours | task | project',
+                    'quote_estimate' => 'nullable|numeric',
+                    'requirements' => 'nullable|string',
+                    'spec_answers' => [
+                        'project_types' => 'array of resume project domains (Enterprise SaaS, Custom Portals/CMS/APIs, Local AI/RAG, Omnichannel E-Commerce, Electron/Chrome MV3, Legacy Modernization/TDD/DevOps, Web3/Real-Time Workers)',
+                        'timeline' => 'string',
+                        'system_state' => 'string',
+                        'budget_range' => 'string',
+                        'stack' => 'array of selected technologies',
+                        'role' => 'nullable|string',
+                    ],
+                ],
+                'agent_task_submission' => [
+                    'service_category' => 'agent_task',
+                    'task_slug' => 'string',
+                    'task_title' => 'string',
+                    'task_inputs' => 'nullable|array',
+                    'input' => 'nullable|string',
+                    'auto_notification' => 'Automatically emails the matched agent_name user in users.email (fallback: user id 1) with Reply-To set to the client email.',
                 ],
             ],
             'schema' => [
