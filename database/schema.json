@@ -659,6 +659,312 @@
             }
         ]
     },
+    "lead_emails": {
+        "columns": [
+            {
+                "name": "id",
+                "type_name": "bigint",
+                "type": "bigint unsigned",
+                "collation": null,
+                "nullable": false,
+                "default": null,
+                "auto_increment": true,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "lead_id",
+                "type_name": "bigint",
+                "type": "bigint unsigned",
+                "collation": null,
+                "nullable": false,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "user_id",
+                "type_name": "bigint",
+                "type": "bigint unsigned",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "direction",
+                "type_name": "varchar",
+                "type": "varchar(20)",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": false,
+                "default": "outbound",
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "sender_email",
+                "type_name": "varchar",
+                "type": "varchar(255)",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "recipient_email",
+                "type_name": "varchar",
+                "type": "varchar(255)",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "subject",
+                "type_name": "varchar",
+                "type": "varchar(255)",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "body",
+                "type_name": "longtext",
+                "type": "longtext",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "tracking_token",
+                "type_name": "varchar",
+                "type": "varchar(64)",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "opened_at",
+                "type_name": "timestamp",
+                "type": "timestamp",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "clicks_count",
+                "type_name": "int",
+                "type": "int unsigned",
+                "collation": null,
+                "nullable": false,
+                "default": "0",
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "sent_at",
+                "type_name": "timestamp",
+                "type": "timestamp",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "created_at",
+                "type_name": "timestamp",
+                "type": "timestamp",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "updated_at",
+                "type_name": "timestamp",
+                "type": "timestamp",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            }
+        ],
+        "indexes": [
+            {
+                "name": "lead_emails_lead_id_index",
+                "columns": [
+                    "lead_id"
+                ],
+                "type": "btree",
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "lead_emails_tracking_token_unique",
+                "columns": [
+                    "tracking_token"
+                ],
+                "type": "btree",
+                "unique": true,
+                "primary": false
+            },
+            {
+                "name": "lead_emails_user_id_foreign",
+                "columns": [
+                    "user_id"
+                ],
+                "type": "btree",
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "type": "btree",
+                "unique": true,
+                "primary": true
+            }
+        ]
+    },
+    "lead_notes": {
+        "columns": [
+            {
+                "name": "id",
+                "type_name": "bigint",
+                "type": "bigint unsigned",
+                "collation": null,
+                "nullable": false,
+                "default": null,
+                "auto_increment": true,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "lead_id",
+                "type_name": "bigint",
+                "type": "bigint unsigned",
+                "collation": null,
+                "nullable": false,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "user_id",
+                "type_name": "bigint",
+                "type": "bigint unsigned",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "author_name",
+                "type_name": "varchar",
+                "type": "varchar(255)",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "note",
+                "type_name": "text",
+                "type": "text",
+                "collation": "utf8mb4_unicode_ci",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "created_at",
+                "type_name": "timestamp",
+                "type": "timestamp",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            },
+            {
+                "name": "updated_at",
+                "type_name": "timestamp",
+                "type": "timestamp",
+                "collation": null,
+                "nullable": true,
+                "default": null,
+                "auto_increment": false,
+                "comment": null,
+                "generation": null
+            }
+        ],
+        "indexes": [
+            {
+                "name": "lead_notes_lead_id_index",
+                "columns": [
+                    "lead_id"
+                ],
+                "type": "btree",
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "lead_notes_user_id_foreign",
+                "columns": [
+                    "user_id"
+                ],
+                "type": "btree",
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "type": "btree",
+                "unique": true,
+                "primary": true
+            }
+        ]
+    },
     "leads": {
         "columns": [
             {
