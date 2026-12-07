@@ -22,31 +22,140 @@
     </head>
     <body class="bg-slate-950 text-slate-100 antialiased min-h-screen">
         <div id="root">
-            @if(!empty($ssrEntry))
+            @if(!empty($ssr))
                 <main>
-                    <article>
-                        <h1>{{ $ssrEntry['meta']['title'] }}</h1>
-                        @if(!empty($ssrEntry['meta']['subtitle']))
-                            <p>{{ $ssrEntry['meta']['subtitle'] }}</p>
-                        @endif
-                        @if(!empty($ssrEntry['raw']['charge_amount']))
-                            <p>Price: {{ $ssrEntry['raw']['charge_amount'] }}</p>
-                        @endif
-                        @if(!empty($ssrEntry['raw']['estimated_turn_around']))
-                            <p>Estimated turnaround: {{ $ssrEntry['raw']['estimated_turn_around'] }} hours</p>
-                        @endif
-                        @if(!empty($ssrEntry['raw']['deliverables']) && is_array($ssrEntry['raw']['deliverables']))
-                            <h2>Key Deliverables</h2>
-                            <ul>
-                                @foreach($ssrEntry['raw']['deliverables'] as $item)
-                                    <li>{{ $item }}</li>
+                    @if(!empty($ssr['nav']))
+                        <nav aria-label="Primary">
+                            <a href="/">Home</a>
+                            @foreach($ssr['nav'] as $item)
+                                <a href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+                            @endforeach
+                            <a href="/contact">Contact</a>
+                        </nav>
+                    @endif
+
+                    @if(($ssr['type'] ?? null) === 'home')
+                        <article>
+                            <h1>{{ $ssr['h1'] }}</h1>
+                            @if(!empty($ssr['description']))
+                                <p>{{ $ssr['description'] }}</p>
+                            @endif
+                            @if(!empty($ssr['pillars']) && is_array($ssr['pillars']))
+                                <section>
+                                    @foreach($ssr['pillars'] as $pillar)
+                                        <h2>{{ $pillar['title'] ?? '' }}</h2>
+                                        <p>{{ $pillar['desc'] ?? '' }}</p>
+                                    @endforeach
+                                </section>
+                            @endif
+                        </article>
+
+                    @elseif(($ssr['type'] ?? null) === 'index')
+                        <section>
+                            <h1>{{ $ssr['h1'] }}</h1>
+                            @if(!empty($ssr['description']))
+                                <p>{{ $ssr['description'] }}</p>
+                            @endif
+                            @if(!empty($ssr['items']))
+                                <ul>
+                                    @foreach($ssr['items'] as $item)
+                                        <li>
+                                            <a href="{{ $item['url'] }}">{{ $item['title'] }}</a>
+                                            @if(!empty($item['description']))
+                                                <p>{{ $item['description'] }}</p>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </section>
+
+                    @elseif(($ssr['type'] ?? null) === 'detail' && !empty($ssr['entry']))
+                        @php
+                            $e = $ssr['entry'];
+                            $meta = $e['meta'] ?? [];
+                            $content = $e['content'] ?? [];
+                            $raw = $e['raw'] ?? [];
+                            $allowedTags = '<p><br><h2><h3><h4><ul><ol><li><strong><em><a><code><pre><blockquote><table><thead><tbody><tr><th><td>';
+                        @endphp
+                        <article>
+                            <h1>{{ $meta['title'] ?? '' }}</h1>
+                            @if(!empty($meta['subtitle']))
+                                <p>{{ $meta['subtitle'] }}</p>
+                            @endif
+
+                            @if(!empty($raw['charge_amount']) || !empty($raw['estimated_turn_around']))
+                                <section>
+                                    @if(!empty($raw['charge_amount']))
+                                        <p>Price: {{ $raw['charge_amount'] }}</p>
+                                    @endif
+                                    @if(!empty($raw['estimated_turn_around']))
+                                        <p>Turnaround: {{ $raw['estimated_turn_around'] }} hours</p>
+                                    @endif
+                                    @if(!empty($raw['cta_label']))
+                                        <p>{{ $raw['cta_label'] }}</p>
+                                    @endif
+                                </section>
+                            @endif
+
+                            @if(!empty($raw['deliverables']) && is_array($raw['deliverables']))
+                                <section>
+                                    <h2>Key Deliverables</h2>
+                                    <ul>
+                                        @foreach($raw['deliverables'] as $item)
+                                            <li>{{ $item }}</li>
+                                        @endforeach
+                                    </ul>
+                                </section>
+                            @endif
+
+                            @if(!empty($content['executive_summary']))
+                                <section>
+                                    <h2>Executive Summary</h2>
+                                    <div>{!! strip_tags($content['executive_summary'], $allowedTags) !!}</div>
+                                </section>
+                            @endif
+
+                            @if(!empty($content['problem_statement']))
+                                <section>
+                                    <h2>Problem Statement</h2>
+                                    <div>{!! strip_tags($content['problem_statement'], $allowedTags) !!}</div>
+                                </section>
+                            @endif
+
+                            @if(!empty($content['body']))
+                                <section>
+                                    <div>{!! strip_tags($content['body'], $allowedTags) !!}</div>
+                                </section>
+                            @endif
+
+                            @if(!empty($content['blocks']) && is_array($content['blocks']))
+                                @foreach($content['blocks'] as $block)
+                                    @if(!empty($block['heading']) || !empty($block['body']) || !empty($block['content']))
+                                        <section>
+                                            @if(!empty($block['heading']))
+                                                <h2>{{ $block['heading'] }}</h2>
+                                            @endif
+                                            @if(!empty($block['body'] ?? $block['content'] ?? null))
+                                                <div>{!! strip_tags($block['body'] ?? $block['content'], $allowedTags) !!}</div>
+                                            @endif
+                                        </section>
+                                    @endif
                                 @endforeach
-                            </ul>
-                        @endif
-                        @if(!empty($ssrEntry['content']['body']))
-                            <div>{!! strip_tags($ssrEntry['content']['body'], '<p><br><h2><h3><h4><ul><ol><li><strong><em><a><code><pre>') !!}</div>
-                        @endif
-                    </article>
+                            @endif
+
+                            @if(!empty($raw['task_needs']) && is_array($raw['task_needs']))
+                                <section>
+                                    <h2>Required Inputs</h2>
+                                    <ul>
+                                        @foreach($raw['task_needs'] as $need)
+                                            <li>{{ $need }}</li>
+                                        @endforeach
+                                    </ul>
+                                </section>
+                            @endif
+                        </article>
+                    @endif
                 </main>
             @endif
         </div>
