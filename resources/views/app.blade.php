@@ -87,7 +87,7 @@
                             @if(!empty($raw['charge_amount']) || !empty($raw['estimated_turn_around']))
                                 <section>
                                     @if(!empty($raw['charge_amount']))
-                                        <p>Price: {{ $raw['charge_amount'] }}</p>
+                                        <p>Price: ${{ $raw['charge_amount'] }}</p>
                                     @endif
                                     @if(!empty($raw['estimated_turn_around']))
                                         <p>Turnaround: {{ $raw['estimated_turn_around'] }} hours</p>
