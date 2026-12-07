@@ -47,4 +47,25 @@ class CmsSchema extends Model
     {
         return $this->hasMany(CmsEntry::class, 'schema_id');
     }
+
+    public function indexPath(): string
+    {
+        return match ($this->slug) {
+            'white-papers'     => '/work',
+            'digital-products' => '/products',
+            default            => '/' . $this->slug,
+        };
+    }
+
+    public function entryPath(string $entrySlug): string
+    {
+        $prefix = match ($this->slug) {
+            'white-papers'     => '/work',
+            'digital-products' => '/products',
+            'tasks'            => '/services/tasks',
+            default            => '/' . $this->slug,
+        };
+
+        return $prefix . '/' . $entrySlug;
+    }
 }
