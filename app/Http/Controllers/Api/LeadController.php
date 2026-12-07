@@ -20,7 +20,7 @@ class LeadController extends Controller
 {
     private function notifyAssignedAgent(Lead $lead, ?string $taskSlug, ?string $taskTitle): void
     {
-        $agentName = 'Noid';
+        $agentIdentifier = 'Noid';
 
         if ($taskSlug) {
             $schema = CmsSchema::where('slug', 'tasks')->first();
@@ -28,23 +28,25 @@ class LeadController extends Controller
                 $entry = CmsEntry::where('schema_id', $schema->id)
                     ->where('slug', $taskSlug)
                     ->first();
-                if ($entry && !empty($entry->data['agent_name'])) {
-                    $agentName = trim((string) $entry->data['agent_name']);
+
+                if ($entry) {
+                    $agentIdentifier = trim((string) ($entry->data['agent_id'] ?? $entry->data['agent_name'] ?? 'Noid')) ?: 'Noid';
                 }
             }
         }
 
-        $agent = User::whereRaw('LOWER(name) = ?', [strtolower($agentName)])->first()
+        $agent = User::where('name', $agentIdentifier)->first()
+            ?? User::whereRaw('LOWER(name) = ?', [strtolower($agentIdentifier)])->first()
             ?? User::find(1);
 
         if (!$agent || empty($agent->email)) {
-            Log::warning("No agent email found for agent_task lead #{$lead->id} (agent: {$agentName}).");
+            Log::warning("No agent email found for agent_task lead #{$lead->id} (agent_id: {$agentIdentifier}).");
             return;
         }
 
         try {
             Mail::to($agent->email)->send(
-                new AgentTaskNotification($lead, $agentName, $taskSlug, $taskTitle)
+                new AgentTaskNotification($lead, $agentIdentifier, $taskSlug, $taskTitle)
             );
         } catch (\Throwable $e) {
             Log::error("Failed to email agent {$agent->email} for lead #{$lead->id}: {$e->getMessage()}");

@@ -14,48 +14,6 @@ use Illuminate\Support\Str;
 
 class RemoteTaskController extends Controller
 {
-    // POST /api/remote/tasks — Remote task creation / upsert
-    public function storeTask(Request $request)
-    {
-        $schema = CmsSchema::with('fields')->where('slug', 'tasks')->firstOrFail();
-
-        $payload = $request->all();
-        if (empty($payload['slug']) && !empty($payload['title'])) {
-            $payload['slug'] = Str::slug($payload['title']);
-        }
-        if (!isset($payload['data']) || !is_array($payload['data'])) {
-            $payload['data'] = [];
-        }
-
-        $rules = [
-            'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255',
-            'is_published' => 'boolean',
-            'data' => 'required|array',
-            'data.main_body' => 'nullable|string',
-        ];
-
-        foreach ($schema->fields as $field) {
-            $rules['data.' . $field->handle] = $field->validation_rules ?: 'nullable';
-        }
-
-        $validator = Validator::make($payload, $rules);
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
-
-        $entry = CmsEntry::updateOrCreate(
-            ['schema_id' => $schema->id, 'slug' => $payload['slug']],
-            [
-                'title' => $payload['title'],
-                'data' => $payload['data'],
-                'is_published' => (bool) ($payload['is_published'] ?? true),
-            ]
-        );
-
-        return response()->json($entry, 201);
-    }
-
     // GET /api/remote/task-leads — Poll submitted Task capture forms
     public function pollLeads(Request $request)
     {
@@ -130,7 +88,73 @@ class RemoteTaskController extends Controller
         return response()->json($email, 201);
     }
 
-    // GET /api/remote/task-use — Machine-readable contract & active task inventory for remote agents
+    // POST /api/remote/tasks — Remote task creation / upsert
+    public function storeTask(Request $request)
+    {
+        $schema = CmsSchema::with('fields')->where('slug', 'tasks')->firstOrFail();
+
+        $payload = $request->all();
+        if (empty($payload['slug']) && !empty($payload['title'])) {
+            $payload['slug'] = Str::slug($payload['title']);
+        }
+        if (!isset($payload['data']) || !is_array($payload['data'])) {
+            $payload['data'] = [];
+        }
+        if (empty($payload['data']['agent_id']) && $request->header('X-API-AID')) {
+            $payload['data']['agent_id'] = $request->header('X-API-AID');
+        }
+
+        $rules = [
+            'title' => 'required|string|max:255',
+            'slug' => 'required|string|max:255',
+            'is_published' => 'boolean',
+            'data' => 'required|array',
+            'data.main_body' => 'nullable|string',
+        ];
+
+        foreach ($schema->fields as $field) {
+            $rules['data.' . $field->handle] = $field->validation_rules ?: 'nullable';
+        }
+
+        $validator = Validator::make($payload, $rules);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        $entry = CmsEntry::updateOrCreate(
+            ['schema_id' => $schema->id, 'slug' => $payload['slug']],
+            [
+                'title' => $payload['title'],
+                'data' => $payload['data'],
+                'is_published' => (bool) ($payload['is_published'] ?? true),
+            ]
+        );
+
+        return response()->json($entry, 201);
+    }
+
+    // GET /api/remote/tasks/{slug} — Fetch a single task entry (including raw data & agent_id)
+    public function showTask(string $slug)
+    {
+        $schema = CmsSchema::where('slug', 'tasks')->firstOrFail();
+
+        $entry = CmsEntry::where('schema_id', $schema->id)
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        return response()->json([
+            'id' => $entry->id,
+            'title' => $entry->title,
+            'slug' => $entry->slug,
+            'is_published' => (bool) $entry->is_published,
+            'public_url' => url("/services/tasks/{$entry->slug}"),
+            'data' => $entry->data,
+            'created_at' => $entry->created_at,
+            'updated_at' => $entry->updated_at,
+        ]);
+    }
+
+    // GET /api/remote/task-use — Machine-readable contract & active task inventory
     public function taskUse()
     {
         $schema = CmsSchema::with('fields')->where('slug', 'tasks')->firstOrFail();
@@ -143,47 +167,62 @@ class RemoteTaskController extends Controller
                 'title' => $t->title,
                 'slug' => $t->slug,
                 'is_published' => (bool) $t->is_published,
+                'detail_endpoint' => url("/api/remote/tasks/{$t->slug}"),
                 'public_url' => url("/services/tasks/{$t->slug}"),
                 'updated_at' => $t->updated_at,
             ]);
 
         return response()->json([
             'auth' => [
-                'header' => 'X-API-KEY',
+                'description' => 'Authenticate with either the master X-API-KEY or your registered agent credentials (X-API-AID = users.name, X-API-KEY = agent password).',
                 'required_headers' => [
+                    'X-API-AID' => 'Agent identifier (users.name). Also stored in task data.agent_id for inbound lead auto-email routing.',
+                    'X-API-KEY' => 'Agent password or master TASKS_API_KEY.',
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
             ],
             'public_routes' => [
                 'tasks_lander' => url('/tasks'),
-                'task_detail_template' => url('/services/tasks/{slug}'),
+                'task_detail' => url('/services/tasks/{slug}'),
                 'contact_spec_wizard' => url('/contact'),
             ],
             'endpoints' => [
+                'task_use' => [
+                    'method' => 'GET',
+                    'url' => url('/api/remote/task-use'),
+                    'description' => 'Returns auth rules, endpoint contracts, task schema fields, and active task inventory.',
+                ],
+                'get_task' => [
+                    'method' => 'GET',
+                    'url' => url('/api/remote/tasks/{slug}'),
+                    'description' => 'Returns a single task entry including its full data object.',
+                ],
                 'create_or_update_task' => [
                     'method' => 'POST',
                     'url' => url('/api/remote/tasks'),
-                    'top_level_fields' => [
+                    'body' => [
                         'title' => 'required|string|max:255',
                         'slug' => 'nullable|string|max:255 (auto-slugged from title if omitted)',
                         'is_published' => 'boolean (defaults to true)',
-                        'data' => 'required|array',
+                        'data' => 'required|array (data.agent_id defaults to X-API-AID if omitted; used for email routing, not displayed publicly)',
                     ],
                 ],
                 'poll_task_leads' => [
                     'method' => 'GET',
                     'url' => url('/api/remote/task-leads'),
-                    'query_params' => [
+                    'query' => [
                         'status' => 'new | reviewed | dispatched | closed | all (default: new)',
-                        'task_slug' => 'optional slug filter',
+                        'task_slug' => 'optional task slug filter',
                     ],
-                    'notes' => 'Returns leads with task_payload, notes[], and emails[].',
+                    'description' => 'Returns matching agent_task leads with task_payload, notes[], and emails[].',
                 ],
                 'update_lead_status' => [
                     'method' => 'PATCH',
                     'url' => url('/api/remote/task-leads/{id}'),
-                    'body' => ['status' => 'required|in:new,reviewed,dispatched,closed'],
+                    'body' => [
+                        'status' => 'required|in:new,reviewed,dispatched,closed',
+                    ],
                 ],
                 'add_lead_note' => [
                     'method' => 'POST',
@@ -198,22 +237,18 @@ class RemoteTaskController extends Controller
                     'url' => url('/api/remote/task-leads/{id}/emails'),
                     'body' => [
                         'subject' => 'required|string|max:255',
-                        'body' => 'required|string (http/https URLs are auto-wrapped for click tracking + open pixel)',
+                        'body' => 'required|string (http/https links auto-wrapped for click tracking + open pixel)',
                     ],
                 ],
             ],
             'public_intake' => [
-                'endpoint' => [
-                    'method' => 'POST',
-                    'url' => url('/api/leads'),
-                    'throttle' => '10 requests/minute',
-                ],
+                'endpoint' => 'POST ' . url('/api/leads') . ' (throttle: 10/min)',
                 'contact_spec_wizard' => [
                     'service_category' => 'hours | task | project',
                     'quote_estimate' => 'nullable|numeric',
                     'requirements' => 'nullable|string',
                     'spec_answers' => [
-                        'project_types' => 'array of resume project domains (Enterprise SaaS, Custom Portals/CMS/APIs, Local AI/RAG, Omnichannel E-Commerce, Electron/Chrome MV3, Legacy Modernization/TDD/DevOps, Web3/Real-Time Workers)',
+                        'project_types' => 'array of project domains (Enterprise SaaS & Cloud Platforms, Custom Web Portals/CMS/APIs, Local AI Agents/RAG/Automation, Omnichannel E-Commerce & Fulfillment, Desktop Apps (Electron) & Chrome Extensions, Legacy Modernization/Testing/DevOps, Web3 Forensics & Real-Time Workers)',
                         'timeline' => 'string',
                         'system_state' => 'string',
                         'budget_range' => 'string',
@@ -227,7 +262,7 @@ class RemoteTaskController extends Controller
                     'task_title' => 'string',
                     'task_inputs' => 'nullable|array',
                     'input' => 'nullable|string',
-                    'auto_notification' => 'Automatically emails the matched agent_name user in users.email (fallback: user id 1) with Reply-To set to the client email.',
+                    'auto_email' => 'Looks up task data.agent_id in users.name and emails that agent (Reply-To: client email).',
                 ],
             ],
             'schema' => [

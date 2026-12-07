@@ -86,6 +86,7 @@ Route::prefix('remote')
     ->middleware([VerifyRemoteApiKey::class, 'throttle:60,1'])
     ->group(function () {
         Route::post('/tasks', [RemoteTaskController::class, 'storeTask']);
+        Route::get('/tasks/{slug}', [RemoteTaskController::class, 'showTask']);
         Route::get('/task-leads', [RemoteTaskController::class, 'pollLeads']);
         Route::patch('/task-leads/{id}', [RemoteTaskController::class, 'updateLeadStatus']);
         Route::post('/task-leads/{id}/notes', [RemoteTaskController::class, 'addLeadNote']);
