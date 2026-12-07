@@ -92,13 +92,22 @@ class LeadController extends Controller
             ]);
         }
 
+        $requirements = $request->input('requirements') ?: $taskInput;
+        if (!$requirements && is_array($taskInputs) && count($taskInputs) > 0) {
+            $lines = collect($taskInputs)
+                ->map(fn ($v, $k) => "{$k}: " . (is_array($v) ? implode(', ', $v) : (string) $v))
+                ->implode("\n");
+            $taskLabel = $request->input('task_title') ?: $taskSlug ?: 'Agent Task';
+            $requirements = "Task: {$taskLabel}\n\n{$lines}";
+        }
+
         $lead = Lead::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'company' => $request->input('company'),
             'service_category' => $request->input('service_category', 'hours'),
             'quote_estimate' => $request->input('quote_estimate'),
-            'requirements' => $request->input('requirements') ?: $taskInput,
+            'requirements' => $requirements ?? '',
             'transcript' => $transcript,
             'status' => 'new',
         ]);
