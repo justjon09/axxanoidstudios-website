@@ -16,7 +16,6 @@ import LeadDetail from './pages/Admin/LeadDetail';
 import RedirectManager from './pages/Admin/RedirectManager';
 import SecuritySettings from './pages/Admin/SecuritySettings';
 import Home from './pages/Home';
-import Products from './pages/Products';
 import Contact from './pages/Contact';
 import ServicesTemplates from './Theme/Templates/servicestemplates';
 import ServiceTemplate from './Theme/Templates/ServiceTemplate';
@@ -24,6 +23,8 @@ import WhitePaperTemplates from './Theme/Templates/whitepapertemplates';
 import WhitePaperTemplate from './Theme/Templates/WhitePaperTemplate';
 import TaskTemplates from './Theme/Templates/tasktemplates';
 import TaskTemplate from './Theme/Templates/TaskTemplate';
+import ProductsTemplates from './Theme/Templates/productstemplates';
+import ProductTemplate from './Theme/Templates/ProductTemplate';
 import DefaultTemplates from './Theme/Templates/DefaultTemplates';
 import DefaultTemplate from './Theme/Templates/DefaultTemplate';
 
@@ -41,7 +42,8 @@ export default function App() {
             <Route path="tasks" element={<TaskTemplates />} />
             <Route path="services/tasks/:slug" element={<TaskTemplate />} />
             <Route path="services/:slug" element={<ServiceTemplate />} />
-            <Route path="products" element={<Products />} />
+            <Route path="products" element={<ProductsTemplates />} />
+            <Route path="products/:slug" element={<ProductTemplate />} />
             <Route path="contact" element={<Contact />} />
 
             {/* TODO: verifiy intention :  Un-Comment and replace schemaSlug to view all fields of new scheme DEV

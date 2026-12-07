@@ -81,8 +81,8 @@ export default function TaskTemplate() {
     return (
       <div className="py-16 text-center space-y-4">
         <div className="font-mono text-slate-500">404 // TASK_NOT_FOUND</div>
-        <Link to="/services" className="inline-block text-xs font-mono text-sky-400 hover:underline">
-          Return to Services
+        <Link to="/tasks" className="inline-block text-xs font-mono text-sky-400 hover:underline">
+          Return to Tasks
         </Link>
       </div>
     );
@@ -107,11 +107,11 @@ export default function TaskTemplate() {
 
       <header className="space-y-4 border-b border-slate-800 pb-6">
         <Link
-          to="/services"
+          to="/tasks"
           className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-sky-400"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Services</span>
+          <span>Back to Tasks</span>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono">

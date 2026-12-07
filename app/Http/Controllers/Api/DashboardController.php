@@ -51,10 +51,20 @@ class DashboardController extends Controller
 
     public function siteConfig()
     {
-        $ga4 = CmsOption::where('option_key', 'ga4_measurement_id')->value('option_value');
+        $options = CmsOption::whereIn('option_key', [
+            'ga4_measurement_id',
+            'home_config',
+            'footer_config',
+        ])->pluck('option_value', 'option_key');
+
+        $ga4 = $options->get('ga4_measurement_id');
+        $homeConfig = json_decode((string) $options->get('home_config', ''), true);
+        $footerConfig = json_decode((string) $options->get('footer_config', ''), true);
 
         return response()->json([
             'ga4_measurement_id' => $ga4 ? trim($ga4) : null,
+            'home_config' => is_array($homeConfig) ? $homeConfig : null,
+            'footer_config' => is_array($footerConfig) ? $footerConfig : null,
         ]);
     }
 }

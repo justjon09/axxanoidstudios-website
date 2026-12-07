@@ -3,77 +3,107 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowRight, Database, Server, Terminal } from 'lucide-react';
 import AdSlot from '../components/AdSlot';
-import { trackEvent } from '../utils/analytics'
+import { trackEvent } from '../utils/analytics';
+
+const DEFAULT_HOME = {
+  hero_badge: 'ROOT_INFRASTRUCTURE: PHP 8.3 + REACT 19 + MARIADB',
+  hero_title: 'Senior Full-Stack Engineering & Scaled Integrations.',
+  hero_subtitle:
+    'Parent engineering umbrella and custom application showcase. We engineer high-reliability web tools, custom runtime APIs, and zero-bloat database infrastructure.',
+  primary_cta: 'Initiate Proposal',
+  secondary_cta: 'Explore Architecture',
+  pillars: [
+    {
+      title: 'Full-Stack Core',
+      desc: 'Laravel 11 routing engine paired directly with React 19 over pure MariaDB SQL. Zero flat-file overhead.',
+    },
+    {
+      title: 'Direct DB Architecture',
+      desc: 'Pure schema modeling and relationship indexing. Zero framework migrations.',
+    },
+    {
+      title: 'Custom Tooling',
+      desc: 'Containerized sandboxes, custom scrapers, and headless transactional engines.',
+    },
+  ],
+  cta_title: 'Ready to scope an engineering build?',
+  cta_subtitle:
+    'Submit your technical parameters for advisory, sprint tasks, or full custom architecture.',
+  cta_button: 'Get a Quote',
+};
+
+const PILLAR_ICONS = [Server, Database, Terminal];
 
 export default function Home() {
   const [caseStudies, setCaseStudies] = useState([]);
+  const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME);
 
   useEffect(() => {
     axios
-      .get('/api/content/white-papers?published=1')
-      .then((response) => {
-        const items = Array.isArray(response.data) ? response.data.slice(0, 3) : [];
-        setCaseStudies(items);
+      .get('/api/theme/white-papers?published=1')
+      .then((res) => {
+        const rawData = res.data?.data ?? res.data;
+        setCaseStudies(Array.isArray(rawData) ? rawData.slice(0, 3) : []);
       })
-      .catch(() => {
-        setCaseStudies([]);
-      });
+      .catch(() => setCaseStudies([]));
+
+    axios
+      .get('/api/site-config')
+      .then((res) => {
+        if (res.data?.home_config) {
+          setHomeConfig((prev) => ({
+            ...prev,
+            ...res.data.home_config,
+            pillars:
+              Array.isArray(res.data.home_config.pillars) &&
+              res.data.home_config.pillars.length === 3
+                ? res.data.home_config.pillars
+                : prev.pillars,
+          }));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   return (
     <div className="space-y-20">
       <section className="space-y-6 max-w-3xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-400 font-mono text-xs">
-          <span>ROOT_INFRASTRUCTURE: PHP 8.3 + REACT 19 + MARIADB</span>
+          <span>{homeConfig.hero_badge}</span>
         </div>
         <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
-          Senior Full-Stack Engineering & Scaled Integrations.
+          {homeConfig.hero_title}
         </h1>
-        <p className="text-lg text-slate-400 leading-relaxed">
-          Parent engineering umbrella and custom application showcase. We engineer high-reliability
-          web tools, custom runtime APIs, and zero-bloat database infrastructure.
-        </p>
+        <p className="text-lg text-slate-400 leading-relaxed">{homeConfig.hero_subtitle}</p>
         <div className="flex flex-wrap gap-4 pt-4">
           <Link
             to="/contact"
             className="px-6 py-3 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition flex items-center gap-2"
             onClick={() => trackEvent('cta_click', { location: 'home_hero' })}
           >
-            <span>Initiate Proposal</span>
+            <span>{homeConfig.primary_cta}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             to="/work"
             className="px-6 py-3 rounded border border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-200 font-medium transition"
           >
-            Explore Architecture
+            {homeConfig.secondary_cta}
           </Link>
         </div>
       </section>
 
       <section className="grid md:grid-cols-3 gap-6 pt-8 border-t border-slate-800">
-        <div className="p-6 rounded-lg border border-slate-800 bg-slate-900/50 space-y-3">
-          <Server className="w-6 h-6 text-sky-400" />
-          <h3 className="font-semibold text-white">Full-Stack Core</h3>
-          <p className="text-sm text-slate-400">
-            Laravel 11 routing engine paired directly with React 19 over pure MariaDB SQL. Zero
-            flat-file overhead.
-          </p>
-        </div>
-        <div className="p-6 rounded-lg border border-slate-800 bg-slate-900/50 space-y-3">
-          <Database className="w-6 h-6 text-sky-400" />
-          <h3 className="font-semibold text-white">Direct DB Architecture</h3>
-          <p className="text-sm text-slate-400">
-            Pure schema modeling and relationship indexing. Zero framework migrations.
-          </p>
-        </div>
-        <div className="p-6 rounded-lg border border-slate-800 bg-slate-900/50 space-y-3">
-          <Terminal className="w-6 h-6 text-sky-400" />
-          <h3 className="font-semibold text-white">Custom Tooling</h3>
-          <p className="text-sm text-slate-400">
-            Containerized sandboxes, custom scrapers, and headless transactional engines.
-          </p>
-        </div>
+        {homeConfig.pillars.map((pillar, idx) => {
+          const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+          return (
+            <div key={idx} className="p-6 rounded-lg border border-slate-800 bg-slate-900/50 space-y-3">
+              <Icon className="w-6 h-6 text-sky-400" />
+              <h3 className="font-semibold text-white">{pillar.title}</h3>
+              <p className="text-sm text-slate-400">{pillar.desc}</p>
+            </div>
+          );
+        })}
       </section>
 
       <section className="space-y-6 pt-8 border-t border-slate-800">
@@ -99,8 +129,8 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {caseStudies.map((caseStudy) => {
               const summary =
-                caseStudy.data?.summary ||
-                caseStudy.data?.main_body?.slice(0, 140) ||
+                caseStudy.meta?.description ||
+                caseStudy.content?.body?.slice(0, 140) ||
                 'Technical architecture breakdown.';
 
               return (
@@ -109,7 +139,7 @@ export default function Home() {
                   className="p-6 rounded-lg border border-slate-800 bg-slate-900/50 hover:border-sky-500/40 transition flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2">
-                    <h3 className="text-lg font-bold text-white">{caseStudy.title}</h3>
+                    <h3 className="text-lg font-bold text-white">{caseStudy.meta?.title}</h3>
                     <p className="text-sm text-slate-400 line-clamp-3">{summary}</p>
                   </div>
                   <Link
@@ -128,20 +158,19 @@ export default function Home() {
 
       <section className="p-8 rounded-lg border border-sky-500/30 bg-sky-500/5 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-white">Ready to scope an engineering build?</h2>
-          <p className="text-sm text-slate-400">
-            Submit your technical parameters for advisory, sprint tasks, or full custom architecture.
-          </p>
+          <h2 className="text-xl font-bold text-white">{homeConfig.cta_title}</h2>
+          <p className="text-sm text-slate-400">{homeConfig.cta_subtitle}</p>
         </div>
         <Link
           to="/contact"
           className="px-6 py-3 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shrink-0"
         >
-          Get a Quote
+          {homeConfig.cta_button}
         </Link>
       </section>
+
       <section className="p-8 rounded-lg border border-sky-500/30 bg-sky-500/5 flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="space-y-1">
+        <div className="space-y-1 w-full">
           <AdSlot group="Primary" />
         </div>
       </section>
