@@ -53,8 +53,19 @@ Route::get('/{any}', function (Request $request) {
     }
 
     $baseUrl = rtrim(config('app.url', 'https://axxanoidstudios.com'), '/');
-    $publicSchemas = CmsSchema::where('is_public', true)->get();
+    $publicSchemas = CmsSchema::where('is_public', true)->where('name' != 'affiliates-or-ads')->get();
     $nav = $publicSchemas->map(fn ($s) => ['label' => $s->name, 'url' => $s->indexPath()])->all();
+
+    $absUrl = static function (?string $u) use ($baseUrl): ?string {
+        if (!$u) {
+            return null;
+        }
+        return str_starts_with($u, 'http') ? $u : ($baseUrl . '/' . ltrim($u, '/'));
+    };
+
+    $defaultOgImage = $absUrl(
+        CmsOption::where('option_key', 'default_og_image')->value('option_value') ?: '/og-default.png'
+    );
 
     // Admin SPA: 200, never indexed
     if ($path === '/admin' || str_starts_with($path, '/admin/')) {
@@ -91,6 +102,8 @@ Route::get('/{any}', function (Request $request) {
                 'title' => ($contact['title'] ?? 'Contact') . ' — ' . config('app.name'),
                 'description' => $contact['description'] ?? '',
                 'canonical' => $baseUrl . '/contact',
+                'image' => $defaultOgImage, 
+                'og_type' => 'website'
             ],
             'ssr' => [
                 'type' => 'index',
@@ -125,6 +138,8 @@ Route::get('/{any}', function (Request $request) {
                     'title' => $schema->name . ' — ' . config('app.name'),
                     'description' => $schema->description ?? '',
                     'canonical' => $baseUrl . $path,
+                    'image' => $defaultOgImage, 
+                    'og_type' => 'website'
                 ],
                 'ssr' => [
                     'type' => 'index',
@@ -149,12 +164,42 @@ Route::get('/{any}', function (Request $request) {
                 if ($entry) {
                     $t = CmsDataTransformer::transform($entry, $schema->slug);
                     $title = $t['meta']['seo_title'] ?: $t['meta']['title'];
+                    $canonical = $t['meta']['canonical_url'] ?: ($baseUrl . $path);
+                    $image = $absUrl($t['meta']['image'] ?: null) ?: $defaultOgImage;
+                    $isArticle = $schema->slug === 'white-papers';
+
+                    $jsonLd = $isArticle ? [
+                        '@context' => 'https://schema.org',
+                        '@type' => 'Article',
+                        'headline' => $title,
+                        'description' => $t['meta']['description'],
+                        'image' => $image,
+                        'url' => $canonical,
+                        'datePublished' => $entry->created_at?->toIso8601String(),
+                        'dateModified' => $entry->updated_at?->toIso8601String(),
+                        'author' => ['@type' => 'Organization', 'name' => 'Axxanoid Studios LLC'],
+                        'publisher' => [
+                            '@type' => 'Organization',
+                            'name' => 'Axxanoid Studios LLC',
+                            'logo' => ['@type' => 'ImageObject', 'url' => $defaultOgImage],
+                        ],
+                    ] : [
+                        '@context' => 'https://schema.org',
+                        '@type' => $schema->slug === 'digital-products' ? 'Product' : 'Service',
+                        'name' => $title,
+                        'description' => $t['meta']['description'],
+                        'image' => $image,
+                        'url' => $canonical,
+                        'provider' => ['@type' => 'Organization', 'name' => 'Axxanoid Studios LLC'],
+                    ];
                     return response()->view('app', [
                         'seo' => [
                             'title' => "{$title} | {$schema->name} — " . config('app.name'),
                             'description' => $t['meta']['description'],
-                            'image' => $t['meta']['image'],
-                            'canonical' => $t['meta']['canonical_url'] ?: ($baseUrl . $path),
+                            'image' => $image,
+                            'og_type' => $isArticle ? 'article' : 'website',
+                            'canonical' => $canonical,
+                            'json_ld' => $jsonLd,
                         ],
                         'ssr' => [
                             'type' => 'detail',
@@ -170,10 +215,19 @@ Route::get('/{any}', function (Request $request) {
     // Anything not in cms_schemas / cms_entries / static routes => true 404
     return response()->view('app', [
         'seo' => [
-            'title' => '404 Not Found — ' . config('app.name'),
-            'description' => '',
-            'canonical' => null,
-            'robots' => 'noindex, nofollow',
+            'title' => $home['hero_title'] ?? config('app.name'),
+            'description' => $home['hero_subtitle'] ?? '',
+            'image' => $defaultOgImage,
+            'og_type' => 'website',
+            'canonical' => $baseUrl . '/',
+            'json_ld' => [
+                '@context' => 'https://schema.org',
+                '@type' => 'Organization',
+                'name' => 'Axxanoid Studios LLC',
+                'url' => $baseUrl . '/',
+                'logo' => $defaultOgImage,
+                'description' => $home['hero_subtitle'] ?? '',
+            ],
         ],
         'ssr' => null,
     ], 404);

@@ -7,19 +7,27 @@
         @if(!empty($seo['description']))
             <meta name="description" content="{{ $seo['description'] }}">
             <meta property="og:description" content="{{ $seo['description'] }}">
+            <meta name="twitter:description" content="{{ $seo['description'] }}">
         @endif
+        <meta property="og:site_name" content="Axxanoid Studios">
         <meta property="og:title" content="{{ $seo['title'] ?? 'Axxanoid Studios' }}">
-        <meta property="og:type" content="website">
+        <meta property="og:type" content="{{ $seo['og_type'] ?? 'website' }}">
+        <meta name="twitter:card" content="{{ !empty($seo['image']) ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:title" content="{{ $seo['title'] ?? 'Axxanoid Studios' }}">
         @if(!empty($seo['canonical']))
             <link rel="canonical" href="{{ $seo['canonical'] }}">
             <meta property="og:url" content="{{ $seo['canonical'] }}">
         @endif
         @if(!empty($seo['image']))
             <meta property="og:image" content="{{ $seo['image'] }}">
+            <meta name="twitter:image" content="{{ $seo['image'] }}">
+        @endif
+        @if(!empty($seo['json_ld']))
+            <script type="application/ld+json">{!! json_encode($seo['json_ld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
         @endif
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/main.jsx'])
-    </head>
+    </head>    
     <body class="bg-slate-950 text-slate-100 antialiased min-h-screen">
         <div id="root">
             @if(!empty($ssr))

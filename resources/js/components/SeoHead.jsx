@@ -11,7 +11,15 @@ const upsertMeta = (attr, key, content) => {
   tag.setAttribute('content', content);
 };
 
-export default function SeoHead({ title, category, description, image, canonical }) {
+export default function SeoHead({
+  title,
+  category,
+  description,
+  image,
+  canonical,
+  ogType = 'website',
+  jsonLd = null,
+}) {
   useEffect(() => {
     const resolvedTitle = title
       ? `${title}${category ? ` | ${category}` : ''} — Axxanoid Studios`
@@ -23,23 +31,45 @@ export default function SeoHead({ title, category, description, image, canonical
       description ||
       'Axxanoid Studios LLC — Custom web tooling, high-throughput API integrations, and MariaDB/Laravel/React architecture.';
 
+    const origin = window.location.origin;
+    const rawImg = image || '/og-default.png';
+    const resolvedImage = rawImg.startsWith('http')
+      ? rawImg
+      : `${origin}/${rawImg.replace(/^\/+/, '')}`;
+    const resolvedUrl = canonical || window.location.href;
+
     upsertMeta('name', 'description', resolvedDesc);
+    upsertMeta('property', 'og:site_name', 'Axxanoid Studios');
+    upsertMeta('property', 'og:type', ogType);
     upsertMeta('property', 'og:title', resolvedTitle);
     upsertMeta('property', 'og:description', resolvedDesc);
-    if (image) {
-      upsertMeta('property', 'og:image', image);
-    }
+    upsertMeta('property', 'og:url', resolvedUrl);
+    upsertMeta('property', 'og:image', resolvedImage);
 
-    if (canonical) {
-      let link = document.querySelector('link[rel="canonical"]');
-      if (!link) {
-        link = document.createElement('link');
-        link.setAttribute('rel', 'canonical');
-        document.head.appendChild(link);
-      }
-      link.setAttribute('href', canonical);
+    upsertMeta('name', 'twitter:card', 'summary_large_image');
+    upsertMeta('name', 'twitter:title', resolvedTitle);
+    upsertMeta('name', 'twitter:description', resolvedDesc);
+    upsertMeta('name', 'twitter:image', resolvedImage);
+
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      document.head.appendChild(link);
     }
-  }, [title, category, description, image, canonical]);
+    link.setAttribute('href', resolvedUrl);
+
+    if (jsonLd) {
+      let script = document.getElementById('seo-json-ld');
+      if (!script) {
+        script = document.createElement('script');
+        script.id = 'seo-json-ld';
+        script.type = 'application/ld+json';
+        document.head.appendChild(script);
+      }
+      script.textContent = JSON.stringify(jsonLd);
+    }
+  }, [title, category, description, image, canonical, ogType, jsonLd]);
 
   return null;
 }
