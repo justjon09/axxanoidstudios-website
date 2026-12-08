@@ -152,21 +152,26 @@ Route::get('/{any}', function (Request $request) {
         ], 200);
     }
 
-    // Contact: driven by cms_options.contact_config (optional) or minimal fallback
+    // Contact: driven by cms_options.contact_config with full fallback
     if ($path === '/contact') {
         $contact = json_decode((string) CmsOption::where('option_key', 'contact_config')->value('option_value'), true) ?: [];
+        $contactTitle = !empty($contact['title']) ? $contact['title'] : 'Engineering Intake & Spec Wizard';
+        $contactDesc = !empty($contact['description'])
+            ? $contact['description']
+            : 'Scope your custom SaaS platform, AI agent, e-commerce fulfillment, Electron/Chrome app, or full-stack build with Axxanoid Studios.';
+
         return response()->view('app', [
             'seo' => [
-                'title' => ($contact['title'] ?? 'Contact') . ' — ' . config('app.name'),
-                'description' => $contact['description'] ?? '',
+                'title' => "{$contactTitle} — Axxanoid Studios",
+                'description' => $contactDesc,
+                'image' => $defaultOgImage,
+                'og_type' => 'website',
                 'canonical' => $baseUrl . '/contact',
-                'image' => $defaultOgImage, 
-                'og_type' => 'website'
             ],
             'ssr' => [
                 'type' => 'index',
-                'h1' => $contact['title'] ?? 'Contact',
-                'description' => $contact['description'] ?? '',
+                'h1' => $contactTitle,
+                'description' => $contactDesc,
                 'items' => [],
                 'nav' => $nav,
             ],

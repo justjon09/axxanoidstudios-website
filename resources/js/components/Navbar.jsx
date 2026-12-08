@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Terminal, Shield, Cpu, Briefcase, Mail, Menu, X, Zap } from 'lucide-react';
+import AuthContext from '../context/AuthContext';
 
 export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user } = useContext(AuthContext);
 
   const navLinks = [
     { name: 'Work', path: '/work', icon: Briefcase },
@@ -53,13 +55,15 @@ export default function Navbar() {
               </Link>
             );
           })}
-          <Link
-            to="/admin"
-            className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-500 hover:text-sky-400 transition"
-          >
-            <Shield className="w-3.5 h-3.5 text-sky-400" />
-            <span>SYS_ADMIN</span>
-          </Link>
+          {user && (
+            <Link
+              to="/admin"
+              className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-500 hover:text-sky-400 transition"
+            >
+              <Shield className="w-3.5 h-3.5 text-sky-400" />
+              <span>SYS_ADMIN</span>
+            </Link>
+          )}
         </nav>
 
         {/* Mobile Hamburger Button */}
@@ -100,16 +104,17 @@ export default function Navbar() {
               </Link>
             );
           })}
-
-          <div className="pt-2 border-t border-slate-800/80">
-            <Link
-              to="/admin"
-              className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded border border-slate-700 bg-slate-900 text-xs font-mono text-slate-200 hover:border-sky-500 hover:text-sky-400 transition"
-            >
-              <Shield className="w-4 h-4 text-sky-400" />
-              <span>SYS_ADMIN</span>
-            </Link>
-          </div>
+          {user && (
+            <div className="pt-2 border-t border-slate-800/80">
+              <Link
+                to="/admin"
+                className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded border border-slate-700 bg-slate-900 text-xs font-mono text-slate-200 hover:border-sky-500 hover:text-sky-400 transition"
+              >
+                <Shield className="w-4 h-4 text-sky-400" />
+                <span>SYS_ADMIN</span>
+              </Link>
+            </div>
+          )}
         </nav>
       )}
     </header>

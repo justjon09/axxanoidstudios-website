@@ -18,6 +18,7 @@ export default function SeoHead({
   image,
   canonical,
   ogType = 'website',
+  robots = null,
   jsonLd = null,
 }) {
   useEffect(() => {
@@ -36,14 +37,12 @@ export default function SeoHead({
     const resolvedImage = rawImg.startsWith('http')
       ? rawImg
       : `${origin}/${rawImg.replace(/^\/+/, '')}`;
-    const resolvedUrl = canonical || window.location.href;
 
     upsertMeta('name', 'description', resolvedDesc);
     upsertMeta('property', 'og:site_name', 'Axxanoid Studios');
     upsertMeta('property', 'og:type', ogType);
     upsertMeta('property', 'og:title', resolvedTitle);
     upsertMeta('property', 'og:description', resolvedDesc);
-    upsertMeta('property', 'og:url', resolvedUrl);
     upsertMeta('property', 'og:image', resolvedImage);
 
     upsertMeta('name', 'twitter:card', 'summary_large_image');
@@ -51,13 +50,26 @@ export default function SeoHead({
     upsertMeta('name', 'twitter:description', resolvedDesc);
     upsertMeta('name', 'twitter:image', resolvedImage);
 
-    let link = document.querySelector('link[rel="canonical"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.setAttribute('rel', 'canonical');
-      document.head.appendChild(link);
+    if (robots) {
+      upsertMeta('name', 'robots', robots);
+    } else {
+      document.querySelector('meta[name="robots"]')?.remove();
     }
-    link.setAttribute('href', resolvedUrl);
+
+    if (canonical === null) {
+      document.querySelector('link[rel="canonical"]')?.remove();
+      document.querySelector('meta[property="og:url"]')?.remove();
+    } else {
+      const resolvedUrl = canonical || window.location.href;
+      upsertMeta('property', 'og:url', resolvedUrl);
+      let link = document.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.setAttribute('rel', 'canonical');
+        document.head.appendChild(link);
+      }
+      link.setAttribute('href', resolvedUrl);
+    }
 
     if (jsonLd) {
       let script = document.getElementById('seo-json-ld');

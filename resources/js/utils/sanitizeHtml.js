@@ -16,6 +16,17 @@ export function sanitizeHtml(html) {
     });
   });
 
+  doc.querySelectorAll('pre, pre code').forEach((el) => {
+    if (el.childNodes.length === 1 && el.firstChild.nodeType === Node.TEXT_NODE) {
+      let text = el.textContent || '';
+      if (text.includes('\\n')) {
+        text = text.replace(/\\n/g, '\n');
+      }
+      text = text.replace(/\\([#_*`])/g, '$1');
+      el.textContent = text;
+    }
+  });
+
   return doc.body.innerHTML;
 }
 

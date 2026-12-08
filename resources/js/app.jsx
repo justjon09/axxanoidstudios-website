@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import PublicLayout from './components/PublicLayout';
 import AnalyticsTracker from './components/AnalyticsTracker';
+import SeoHead from './components/SeoHead';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import DynamicContent from './pages/Admin/DynamicContent';
 import EntryEditor from './pages/Admin/EntryEditor';
@@ -52,9 +53,12 @@ export default function App() {
             <Route
               path="*"
               element={
-                <div className="text-center py-20 font-mono text-slate-500">
-                  404 // ROUTE_NOT_FOUND
-                </div>
+                <>
+                  <SeoHead title="404 Not Found" canonical={null} robots="noindex, nofollow" />
+                  <div className="text-center py-20 font-mono text-slate-500">
+                    404 // ROUTE_NOT_FOUND
+                  </div>
+                </>
               }
             />
           </Route>
