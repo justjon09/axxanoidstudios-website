@@ -169,11 +169,13 @@ export default function Home() {
         </Link>
       </section>
 
-      <section className="p-8 rounded-lg border border-sky-500/30 bg-sky-500/5 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <AdSlot group="A" />
+
+      {/* <section className="p-8 rounded-lg border border-sky-500/30 bg-sky-500/5 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1 w-full">
-          <AdSlot group="Primary" />
+          <AdSlot group="A" />
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }

@@ -43,6 +43,30 @@
                     @endif
 
                     @if(($ssr['type'] ?? null) === 'home')
+                        @if(!empty($ssr['featured']) && is_array($ssr['featured']))
+                            <section>
+                                <h2>Featured White Papers &amp; Case Studies</h2>
+                                <ul>
+                                    @foreach($ssr['featured'] as $item)
+                                        <li>
+                                            <a href="{{ $item['url'] }}">{{ $item['title'] }}</a>
+                                            @if(!empty($item['description']))
+                                                <p>{{ $item['description'] }}</p>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </section>
+                        @endif
+                        @if(!empty($ssr['cta_title']))
+                            <section>
+                                <h2>{{ $ssr['cta_title'] }}</h2>
+                                @if(!empty($ssr['cta_subtitle']))
+                                    <p>{{ $ssr['cta_subtitle'] }}</p>
+                                @endif
+                                <a href="/contact">Initiate Proposal</a>
+                            </section>
+                        @endif
                         <article>
                             <h1>{{ $ssr['h1'] }}</h1>
                             @if(!empty($ssr['description']))
@@ -57,7 +81,6 @@
                                 </section>
                             @endif
                         </article>
-
                     @elseif(($ssr['type'] ?? null) === 'index')
                         <section>
                             <h1>{{ $ssr['h1'] }}</h1>

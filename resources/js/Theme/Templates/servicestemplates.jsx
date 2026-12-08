@@ -89,6 +89,7 @@ export default function ServicesTemplates() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 service-banner">
         {FALLBACK_TIERS.map((service) => {
           const category = service.raw?.service_category || 'project';
+          const categoryDisplay = category.replace(/^./, char => char.toUpperCase());
           const Icon = iconForCategory(category);
           return (
             <div
@@ -110,7 +111,7 @@ export default function ServicesTemplates() {
                   to={`/contact?category=${category}`}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition"
                 >
-                  <span>Request {category} Scope</span>
+                  <span>Request {categoryDisplay} Scope</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

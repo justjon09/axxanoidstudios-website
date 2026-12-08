@@ -75,20 +75,78 @@ Route::get('/{any}', function (Request $request) {
         ], 200);
     }
 
-    // Home: driven directly by cms_options.home_config
+    // Home: driven by cms_options.home_config with full SSR defaults
     if ($path === '/') {
-        $home = json_decode((string) CmsOption::where('option_key', 'home_config')->value('option_value'), true) ?: [];
+        $savedHome = json_decode((string) CmsOption::where('option_key', 'home_config')->value('option_value'), true) ?: [];
+
+        $defaultPillars = [
+            [
+                'title' => 'Full-Stack Core',
+                'desc' => 'Laravel 11 routing engine paired directly with React 19 over pure MariaDB SQL. Zero flat-file overhead.',
+            ],
+            [
+                'title' => 'Direct DB Architecture',
+                'desc' => 'Pure schema modeling and relationship indexing. Zero framework migrations.',
+            ],
+            [
+                'title' => 'Custom Tooling',
+                'desc' => 'Containerized sandboxes, custom scrapers, and headless transactional engines.',
+            ],
+        ];
+
+        $heroTitle = !empty($savedHome['hero_title'])
+            ? $savedHome['hero_title']
+            : 'Senior Full-Stack Engineering & Scaled Integrations.';
+        $heroSubtitle = !empty($savedHome['hero_subtitle'])
+            ? $savedHome['hero_subtitle']
+            : 'Parent engineering umbrella and custom application showcase. We engineer high-reliability web tools, custom runtime APIs, and zero-bloat database infrastructure.';
+        $pillars = (!empty($savedHome['pillars']) && is_array($savedHome['pillars']))
+            ? $savedHome['pillars']
+            : $defaultPillars;
+
+        $featuredWork = [];
+        $wpSchema = $publicSchemas->firstWhere('slug', 'white-papers');
+        if ($wpSchema) {
+            $featuredWork = CmsEntry::where('schema_id', $wpSchema->id)
+                ->where('is_published', true)
+                ->orderBy('updated_at', 'desc')
+                ->limit(3)
+                ->get()
+                ->map(function (CmsEntry $entry) use ($wpSchema) {
+                    $t = CmsDataTransformer::transform($entry, $wpSchema->slug);
+                    return [
+                        'title' => $t['meta']['title'],
+                        'description' => $t['meta']['description'],
+                        'url' => $wpSchema->entryPath($entry->slug),
+                    ];
+                })
+                ->all();
+        }
+
         return response()->view('app', [
             'seo' => [
-                'title' => $home['hero_title'] ?? config('app.name'),
-                'description' => $home['hero_subtitle'] ?? '',
+                'title' => "{$heroTitle} — Axxanoid Studios",
+                'description' => $heroSubtitle,
+                'image' => $defaultOgImage,
+                'og_type' => 'website',
                 'canonical' => $baseUrl . '/',
+                'json_ld' => [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Organization',
+                    'name' => 'Axxanoid Studios LLC',
+                    'url' => $baseUrl . '/',
+                    'logo' => $defaultOgImage,
+                    'description' => $heroSubtitle,
+                ],
             ],
             'ssr' => [
                 'type' => 'home',
-                'h1' => $home['hero_title'] ?? config('app.name'),
-                'description' => $home['hero_subtitle'] ?? '',
-                'pillars' => $home['pillars'] ?? [],
+                'h1' => $heroTitle,
+                'description' => $heroSubtitle,
+                'pillars' => $pillars,
+                'featured' => $featuredWork,
+                'cta_title' => $savedHome['cta_title'] ?? 'Ready to scope an engineering build?',
+                'cta_subtitle' => $savedHome['cta_subtitle'] ?? 'Submit your technical parameters for advisory, sprint tasks, or full custom architecture.',
                 'nav' => $nav,
             ],
         ], 200);
@@ -132,6 +190,27 @@ Route::get('/{any}', function (Request $request) {
                     ];
                 })
                 ->all();
+            
+            if ($schema->slug === 'services') {
+                $tiers = [
+                    [
+                        'title' => 'Hourly Advisory & Retainers',
+                        'description' => 'Senior architectural reviews, legacy database optimization, emergency debugging, and ongoing technical oversight.',
+                        'url' => '/contact?category=hours',
+                    ],
+                    [
+                        'title' => 'Task-Based Sprints',
+                        'description' => 'Discrete API integrations, webhook relays, custom WordPress/Laravel utilities, and legacy data migrations.',
+                        'url' => '/contact?category=task',
+                    ],
+                    [
+                        'title' => 'Full Custom Project Builds',
+                        'description' => 'End-to-end web portals, containerized systems, headless transactional engines, and bespoke internal tooling.',
+                        'url' => '/contact?category=project',
+                    ],
+                ];
+                $entries = array_merge($tiers, $entries);
+            }
 
             return response()->view('app', [
                 'seo' => [
