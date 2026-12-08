@@ -53,7 +53,7 @@ Route::get('/{any}', function (Request $request) {
     }
 
     $baseUrl = rtrim(config('app.url', 'https://axxanoidstudios.com'), '/');
-    $publicSchemas = CmsSchema::where('is_public', true)->where('name' != 'affiliates-or-ads')->get();
+    $publicSchemas = CmsSchema::where('is_public', true)->where('name', '!=', 'affiliates-or-ads')->get();
     $nav = $publicSchemas->map(fn ($s) => ['label' => $s->name, 'url' => $s->indexPath()])->all();
 
     $absUrl = static function (?string $u) use ($baseUrl): ?string {
