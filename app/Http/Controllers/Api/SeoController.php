@@ -48,7 +48,9 @@ class SeoController extends Controller
     public function sitemap()
     {
         $baseUrl = rtrim(config('app.url', 'http://localhost:8000'), '/');
-        $staticRoutes = ['/', '/work', '/services', '/tasks', '/products', '/contact'];
+
+        // Always-live static & core pages
+        $staticRoutes = ['/', '/services', '/about', '/contact', '/privacy-policy', '/terms'];
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
@@ -60,25 +62,40 @@ class SeoController extends Controller
             $xml .= "  </url>\n";
         }
 
-        $schemaPrefixes = [
-            'white-papers' => '/work/',
-            'services' => '/services/',
-            'tasks' => '/services/tasks/',
-            'digital-products' => '/products/',
+        $schemaRoutes = [
+            'white-papers' => ['index' => '/work', 'prefix' => '/work/'],
+            'services' => ['index' => null, 'prefix' => '/services/'], // /services always listed above
+            'tasks' => ['index' => '/tasks', 'prefix' => '/services/tasks/'],
+            'digital-products' => ['index' => '/products', 'prefix' => '/products/'],
         ];
 
-        foreach ($schemaPrefixes as $schemaSlug => $prefix) {
+        foreach ($schemaRoutes as $schemaSlug => $cfg) {
             $schema = CmsSchema::where('slug', $schemaSlug)->where('is_public', true)->first();
-            if (!$schema) continue;
+            if (!$schema) {
+                continue;
+            }
 
             $entries = CmsEntry::where('schema_id', $schema->id)
                 ->where('is_published', true)
                 ->orderBy('updated_at', 'desc')
                 ->get();
 
+            // Skip schema index & entries when 0 published entries exist
+            if ($entries->isEmpty()) {
+                continue;
+            }
+
+            if (!empty($cfg['index'])) {
+                $xml .= "  <url>\n";
+                $xml .= "    <loc>" . htmlspecialchars($baseUrl . $cfg['index'], ENT_XML1) . "</loc>\n";
+                $xml .= "    <lastmod>" . $entries->first()->updated_at->toAtomString() . "</lastmod>\n";
+                $xml .= "    <changefreq>weekly</changefreq>\n";
+                $xml .= "  </url>\n";
+            }
+
             foreach ($entries as $entry) {
                 $xml .= "  <url>\n";
-                $xml .= "    <loc>" . htmlspecialchars($baseUrl . $prefix . $entry->slug, ENT_XML1) . "</loc>\n";
+                $xml .= "    <loc>" . htmlspecialchars($baseUrl . $cfg['prefix'] . $entry->slug, ENT_XML1) . "</loc>\n";
                 $xml .= "    <lastmod>" . $entry->updated_at->toAtomString() . "</lastmod>\n";
                 $xml .= "    <changefreq>monthly</changefreq>\n";
                 $xml .= "  </url>\n";
