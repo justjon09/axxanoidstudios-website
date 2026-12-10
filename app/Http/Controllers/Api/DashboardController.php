@@ -55,16 +55,26 @@ class DashboardController extends Controller
             'ga4_measurement_id',
             'home_config',
             'footer_config',
+            'about_page',
+            'privacy_page',
+            'terms_page',
         ])->pluck('option_value', 'option_key');
 
+        $decode = static function (?string $raw): ?array {
+            if (!$raw) return null;
+            $parsed = json_decode($raw, true);
+            return is_array($parsed) ? $parsed : null;
+        };
+
         $ga4 = $options->get('ga4_measurement_id');
-        $homeConfig = json_decode((string) $options->get('home_config', ''), true);
-        $footerConfig = json_decode((string) $options->get('footer_config', ''), true);
 
         return response()->json([
             'ga4_measurement_id' => $ga4 ? trim($ga4) : null,
-            'home_config' => is_array($homeConfig) ? $homeConfig : null,
-            'footer_config' => is_array($footerConfig) ? $footerConfig : null,
+            'home_config' => $decode($options->get('home_config')),
+            'footer_config' => $decode($options->get('footer_config')),
+            'about_page' => $decode($options->get('about_page')),
+            'privacy_page' => $decode($options->get('privacy_page')),
+            'terms_page' => $decode($options->get('terms_page')),
         ]);
     }
 }

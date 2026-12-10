@@ -151,6 +151,24 @@ export default function Contact() {
     }
   }, [initialCategory]);
 
+  const [contactInfo, setContactInfo] = useState({
+    email: 'orders@axxanoidstudios.com',
+    phone: '(253) 326-9878',
+    location: 'Spanaway, WA',
+    availability_note: 'Mon–Fri // Remote (PST)',
+  });
+
+  useEffect(() => {
+    axios
+      .get('/api/site-config')
+      .then((res) => {
+        if (res.data?.footer_config) {
+          setContactInfo((prev) => ({ ...prev, ...res.data.footer_config }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const activeCategory = CATEGORIES.find((c) => c.id === formData.service_category) || CATEGORIES[2];
   const activeTimeline = TIMELINES.find((t) => t.id === formData.timeline) || TIMELINES[1];
   const estimatedQuote = Math.round(activeCategory.baseEstimate * activeTimeline.multiplier);
@@ -255,6 +273,19 @@ export default function Contact() {
             />
           ))}
         </div>
+      </div>
+
+      <div className="p-4 rounded-lg border border-slate-800 bg-slate-900/40 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-slate-300">
+        {contactInfo.email && (
+          <a href={`mailto:${contactInfo.email}`} className="text-sky-400 hover:underline">
+            {contactInfo.email}
+          </a>
+        )}
+        {contactInfo.phone && <span>{contactInfo.phone}</span>}
+        {contactInfo.location && <span className="text-slate-400">{contactInfo.location}</span>}
+        {contactInfo.availability_note && (
+          <span className="text-emerald-400">{contactInfo.availability_note}</span>
+        )}
       </div>
 
       {errors.submit && (

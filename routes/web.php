@@ -178,6 +178,59 @@ Route::get('/{any}', function (Request $request) {
         ], 200);
     }
 
+    $staticPages = [
+        '/about' => [
+            'key' => 'about_page',
+            'title' => 'About Axxanoid Studios',
+            'description' => 'Senior full-stack engineering studio led by Jeremy A. Larson—building Laravel, React, AI agent, and e-commerce systems.',
+        ],
+        '/privacy-policy' => [
+            'key' => 'privacy_page',
+            'title' => 'Privacy Policy',
+            'description' => 'How Axxanoid Studios LLC collects, uses, and protects your inquiry and account data.',
+        ],
+        '/terms' => [
+            'key' => 'terms_page',
+            'title' => 'Terms of Service',
+            'description' => 'Terms governing use of Axxanoid Studios websites, task requests, and digital products.',
+        ],
+    ];
+
+    if (isset($staticPages[$path])) {
+        $cfg = $staticPages[$path];
+        $saved = json_decode((string) CmsOption::where('option_key', $cfg['key'])->value('option_value'), true) ?: [];
+        $pageTitle = !empty($saved['title']) ? $saved['title'] : $cfg['title'];
+        $pageDesc = !empty($saved['description']) ? $saved['description'] : $cfg['description'];
+        $pageBody = $saved['overview_html'] ?? $saved['body'] ?? '';
+        if (empty($pageBody) && !empty($saved['sections']) && is_array($saved['sections'])) {
+            $pageBody = collect($saved['sections'])
+                ->map(fn ($s) => '<h2>' . e($s['heading'] ?? '') . '</h2>' . ($s['body'] ?? ''))
+                ->implode("\n");
+        }
+        if (empty($pageBody)) {
+            $pageBody = $pageDesc;
+        }
+
+        return response()->view('app', [
+            'seo' => [
+                'title' => "{$pageTitle} — Axxanoid Studios",
+                'description' => $pageDesc,
+                'image' => $defaultOgImage,
+                'og_type' => 'website',
+                'canonical' => $baseUrl . $path,
+            ],
+            'ssr' => [
+                'type' => 'detail',
+                'entry' => [
+                    'meta' => ['title' => $pageTitle],
+                    'content' => ['body' => $pageBody],
+                    'raw' => [],
+                ],
+                'nav' => $nav,
+            ],
+        ], 200);
+    }
+
     // Any public schema index OR detail page — 100% from cms_schemas + cms_entries
     foreach ($publicSchemas as $schema) {
         // Index route (e.g. /work, /services, /tasks, /products, or any new schema)

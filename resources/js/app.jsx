@@ -16,8 +16,11 @@ import Login from './pages/Admin/Login';
 import LeadDetail from './pages/Admin/LeadDetail';
 import RedirectManager from './pages/Admin/RedirectManager';
 import SecuritySettings from './pages/Admin/SecuritySettings';
+import StaticContent from './pages/Admin/StaticContent';
 import Home from './pages/Home';
 import Contact from './pages/Contact';
+import About from './pages/About';
+import LegalPage from './pages/LegalPage';
 import ServicesTemplates from './Theme/Templates/servicestemplates';
 import ServiceTemplate from './Theme/Templates/ServiceTemplate';
 import WhitePaperTemplates from './Theme/Templates/whitepapertemplates';
@@ -46,6 +49,9 @@ export default function App() {
             <Route path="products" element={<ProductsTemplates />} />
             <Route path="products/:slug" element={<ProductTemplate />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="about" element={<About />} />
+            <Route path="privacy-policy" element={<LegalPage optionKey="privacy_page" />} />
+            <Route path="terms" element={<LegalPage optionKey="terms_page" />} />
 
             {/* TODO: verifiy intention :  Un-Comment and replace schemaSlug to view all fields of new scheme DEV
             <Route path=":schemaSlug" element={<DefaultTemplates />} />
@@ -75,6 +81,7 @@ export default function App() {
               <Route path="leads" element={<LeadList />} />
               <Route path="leads/:id" element={<LeadDetail />} />
               <Route path="dynamic-content" element={<DynamicContent />} />
+              <Route path="static-content" element={<StaticContent />} />
               <Route path="redirects" element={<RedirectManager />} />
               <Route path="security" element={<SecuritySettings />} />
             </Route>
