@@ -55,6 +55,10 @@ const DEFAULTS = {
         heading: '4. Limitation of Liability',
         body: '<p>To the maximum extent permitted by law, Axxanoid Studios LLC is not liable for indirect, incidental, or consequential damages arising from use of this website.</p>',
       },
+      {
+        heading: '5. Governing Law',
+        body: '<p>These terms are governed by the laws of the State of Washington, United States, without regard to conflict-of-law principles.</p>',
+      },
     ],
   },
 };

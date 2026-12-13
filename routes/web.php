@@ -267,7 +267,25 @@ Route::get('/{any}', function (Request $request) {
                         'url' => '/contact?category=project',
                     ],
                 ];
-                $entries = array_merge($tiers, $entries);
+
+                $solutionsSchema = $publicSchemas->firstWhere('slug', 'solutions');
+                $solutionItems = $solutionsSchema
+                    ? CmsEntry::where('schema_id', $solutionsSchema->id)
+                        ->where('is_published', true)
+                        ->orderBy('updated_at', 'desc')
+                        ->get()
+                        ->map(function (CmsEntry $entry) use ($solutionsSchema) {
+                            $t = CmsDataTransformer::transform($entry, 'solutions');
+                            return [
+                                'title' => $t['meta']['title'],
+                                'description' => $t['meta']['description'],
+                                'url' => $solutionsSchema->entryPath($entry->slug),
+                            ];
+                        })
+                        ->all()
+                    : [];
+                    
+                $entries = array_merge($tiers, $entries, $solutionItems);
             }
 
             return response()->view('app', [

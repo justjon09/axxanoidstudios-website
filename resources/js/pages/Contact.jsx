@@ -123,6 +123,7 @@ export default function Contact() {
   const navigate = useNavigate();
 
   const initialCategory = searchParams.get('category');
+  const initialSolution = searchParams.get('solution') || '';
   const validCategory = ['hours', 'task', 'project'].includes(initialCategory)
     ? initialCategory
     : 'project';
@@ -130,6 +131,7 @@ export default function Contact() {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     service_category: validCategory,
+    solution_slug: initialSolution,
     project_types: [],
     timeline: 'standard',
     system_state: SYSTEM_STATES[0],
@@ -146,10 +148,14 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (['hours', 'task', 'project'].includes(initialCategory)) {
-      setFormData((prev) => ({ ...prev, service_category: initialCategory }));
-    }
-  }, [initialCategory]);
+    setFormData((prev) => ({
+      ...prev,
+      ...(['hours', 'task', 'project'].includes(initialCategory)
+        ? { service_category: initialCategory }
+        : {}),
+      ...(initialSolution ? { solution_slug: initialSolution } : {}),
+    }));
+  }, [initialCategory, initialSolution]);
 
   const [contactInfo, setContactInfo] = useState({
     email: 'orders@axxanoidstudios.com',
@@ -221,6 +227,7 @@ export default function Contact() {
         requirements: formData.requirements,
         spec_answers: {
           project_types: formData.project_types,
+          solution_slug: formData.solution_slug,
           timeline: activeTimeline.label,
           system_state: formData.system_state,
           budget_range: formData.budget_range,
@@ -265,6 +272,11 @@ export default function Contact() {
           <span>BASE_ESTIMATE: ~${estimatedQuote.toLocaleString()}</span>
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white">Engineering Intake</h1>
+        {formData.solution_slug && (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-sky-500/10 border border-sky-500/30 text-xs font-mono text-sky-400">
+            <span>Pre-scoped Solution: {formData.solution_slug}</span>
+          </div>
+        )}
         <div className="grid grid-cols-3 gap-2 pt-1">
           {[1, 2, 3].map((n) => (
             <div

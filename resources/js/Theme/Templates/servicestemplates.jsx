@@ -83,15 +83,14 @@ export default function ServicesTemplates() {
   return (
     <div className="space-y-10">
       <SeoHead
-        title="Engineering Services"
-        description="High-ticket engineering engagements: Retainers, discrete task sprints, and custom architecture builds."
+        title="Engineering Services & Vertical Solutions"
+        description="Outcome-driven engineering engagements: advisory retainers, discrete task sprints, and sovereign AI or regulated commerce builds."
       />
 
       <div className="border-b border-slate-800 pb-6 space-y-2">
         <h1 className="text-3xl font-bold tracking-tight text-white">Engineering Services</h1>
         <p className="text-slate-400">
-          High-ticket engineering engagements: Retainers, discrete task sprints, and custom
-          architecture builds.
+          Outcome-driven engagements: senior advisory retainers, fixed-scope task sprints, and custom sovereign or regulated systems.
         </p>
       </div>
 
