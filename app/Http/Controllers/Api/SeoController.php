@@ -66,6 +66,7 @@ class SeoController extends Controller
             'white-papers' => ['index' => '/work', 'prefix' => '/work/'],
             'services' => ['index' => null, 'prefix' => '/services/'], // /services always listed above
             'tasks' => ['index' => '/tasks', 'prefix' => '/services/tasks/'],
+            'solutions' => ['index' => null, 'prefix' => '/services/solutions/'],
             'digital-products' => ['index' => '/products', 'prefix' => '/products/'],
         ];
 

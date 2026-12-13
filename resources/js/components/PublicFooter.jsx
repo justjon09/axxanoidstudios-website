@@ -63,7 +63,7 @@ const PublicFooter = () => {
             <Link to="/work" className="hover:text-sky-400 transition">Work</Link>
             <Link to="/services" className="hover:text-sky-400 transition">Services</Link>
             <Link to="/tasks" className="hover:text-sky-400 transition">Tasks</Link>
-            <Link to="/products" className="hover:text-sky-400 transition">Products</Link>
+            {/* <Link to="/products" className="hover:text-sky-400 transition">Products</Link> */}
             <Link to="/about" className="hover:text-sky-400 transition">About</Link>
             <Link to="/contact" className="hover:text-sky-400 transition">Contact</Link>
           </div>

@@ -30,12 +30,19 @@ const DEFAULT_HOME = {
   cta_subtitle:
     'Submit your technical parameters for advisory, sprint tasks, or full custom architecture.',
   cta_button: 'Get a Quote',
+  show_buyer_paths: false,
+  buyer_paths_heading: 'Choose Your Architecture Path',
+  path_a_label: 'Path A // Privacy-Mandated SMBs',
+  path_a_slug: '',
+  path_b_label: 'Path B // Regulated E-Commerce & Ancillary Brands',
+  path_b_slug: '',
 };
 
 const PILLAR_ICONS = [Server, Database, Terminal];
 
 export default function Home() {
   const [caseStudies, setCaseStudies] = useState([]);
+  const [solutions, setSolutions] = useState([]);
   const [homeConfig, setHomeConfig] = useState(DEFAULT_HOME);
 
   useEffect(() => {
@@ -46,6 +53,14 @@ export default function Home() {
         setCaseStudies(Array.isArray(rawData) ? rawData.slice(0, 3) : []);
       })
       .catch(() => setCaseStudies([]));
+
+      axios
+      .get('/api/theme/solutions?published=1')
+      .then((res) => {
+        const rawSol = res.data?.data ?? res.data;
+        setSolutions(Array.isArray(rawSol) ? rawSol : []);
+      })
+      .catch(() => setSolutions([]));
 
     axios
       .get('/api/site-config')
@@ -64,6 +79,19 @@ export default function Home() {
       })
       .catch(() => {});
   }, []);
+
+  const buyerPaths = homeConfig.show_buyer_paths
+    ? [
+        {
+          label: homeConfig.path_a_label,
+          solution: solutions.find((s) => s.slug === homeConfig.path_a_slug),
+        },
+        {
+          label: homeConfig.path_b_label,
+          solution: solutions.find((s) => s.slug === homeConfig.path_b_slug),
+        },
+      ].filter((p) => p.solution)
+    : [];
 
   return (
     <div className="space-y-20">
@@ -92,6 +120,54 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {buyerPaths.length > 0 && (
+        <section className="space-y-5 pt-8 border-t border-slate-800">
+          {homeConfig.buyer_paths_heading && (
+            <h2 className="text-xl font-bold text-white font-mono">
+              {homeConfig.buyer_paths_heading}
+            </h2>
+          )}
+          <div className="grid md:grid-cols-2 gap-6">
+            {buyerPaths.map(({ label, solution }) => {
+              const raw = solution.raw || {};
+              return (
+                <div
+                  key={solution.id}
+                  className="p-6 rounded-lg border border-slate-800 bg-slate-900/60 hover:border-sky-500/40 transition flex flex-col justify-between space-y-5"
+                >
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                      <span className="text-sky-400 uppercase">{label}</span>
+                      {raw.path_badge && (
+                        <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30 uppercase">
+                          {raw.path_badge}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-xl font-bold text-white">{solution.meta?.title}</h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">
+                      {raw.home_summary || solution.meta?.description}
+                    </p>
+                  </div>
+                  <div>
+                    <Link
+                      to={`/services/solutions/${solution.slug}`}
+                      onClick={() =>
+                        trackEvent('buyer_path_click', { slug: solution.slug })
+                      }
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition"
+                    >
+                      <span>{raw.home_cta_label || 'Explore Architecture'}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="grid md:grid-cols-3 gap-6 pt-8 border-t border-slate-800">
         {homeConfig.pillars.map((pillar, idx) => {

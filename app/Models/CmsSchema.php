@@ -53,6 +53,7 @@ class CmsSchema extends Model
         return match ($this->slug) {
             'white-papers'     => '/work',
             'digital-products' => '/products',
+            'solutions'        => '/services',
             default            => '/' . $this->slug,
         };
     }
@@ -63,6 +64,7 @@ class CmsSchema extends Model
             'white-papers'     => '/work',
             'digital-products' => '/products',
             'tasks'            => '/services/tasks',
+            'solutions'        => '/services/solutions',
             default            => '/' . $this->slug,
         };
 

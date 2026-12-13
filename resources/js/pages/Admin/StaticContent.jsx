@@ -42,6 +42,12 @@ const DEFAULTS = {
     cta_subtitle:
       'Submit your technical parameters for advisory, sprint tasks, or full custom architecture.',
     cta_button: 'Get a Quote',
+    show_buyer_paths: false,
+    buyer_paths_heading: 'Choose Your Architecture Path',
+    path_a_label: 'Path A // Privacy-Mandated SMBs',
+    path_a_slug: '',
+    path_b_label: 'Path B // Regulated E-Commerce & Ancillary Brands',
+    path_b_slug: '',
   },
   footer_config: {
     tagline: 'AXXANOID STUDIOS LLC // ZERO-BLOAT ENGINEERING',
@@ -150,8 +156,16 @@ export default function StaticContent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedKey, setSavedKey] = useState('');
+  const [solutions, setSolutions] = useState([]);
 
   useEffect(() => {
+    axios
+      .get('/api/theme/solutions?published=1')
+      .then((res) => {
+        const raw = res.data?.data ?? res.data;
+        setSolutions(Array.isArray(raw) ? raw : []);
+      })
+      .catch(() => setSolutions([]));
     Promise.all(TABS.map((t) => axios.get(`/api/admin/options/${t.id}`)))
       .then((responses) => {
         const next = { ...DEFAULTS };
@@ -339,6 +353,91 @@ export default function StaticContent() {
                   />
                 </div>
               ))}
+            </div>
+            <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-mono text-sky-400 uppercase">
+                    Two Buyer Paths (Below Hero)
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Select two published `solutions` entries to feature directly under the hero.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(current.show_buyer_paths)}
+                    onChange={(e) => updateField('home_config', 'show_buyer_paths', e.target.checked)}
+                    className="rounded border-slate-700 bg-slate-900 text-sky-500"
+                  />
+                  <span>Show Buyer Paths Section</span>
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono text-slate-400 mb-1">
+                  Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={current.buyer_paths_heading || ''}
+                  onChange={(e) => updateField('home_config', 'buyer_paths_heading', e.target.value)}
+                  className="w-full px-3 py-2 rounded bg-slate-900 border border-slate-800 text-sm text-white"
+                />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="p-3 rounded bg-slate-900/60 border border-slate-800 space-y-2">
+                  <label className="block text-[11px] font-mono text-sky-400">Path A Label</label>
+                  <input
+                    type="text"
+                    value={current.path_a_label || ''}
+                    onChange={(e) => updateField('home_config', 'path_a_label', e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-white"
+                  />
+                  <label className="block text-[11px] font-mono text-slate-400 pt-1">
+                    Path A Solution
+                  </label>
+                  <select
+                    value={current.path_a_slug || ''}
+                    onChange={(e) => updateField('home_config', 'path_a_slug', e.target.value)}
+                    className="w-full px-2.5 py-2 rounded bg-slate-950 border border-slate-800 text-xs text-white"
+                  >
+                    <option value="">-- Select Solution --</option>
+                    {solutions.map((sol) => (
+                      <option key={sol.id} value={sol.slug}>
+                        {sol.meta?.title || sol.slug} ({sol.slug})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="p-3 rounded bg-slate-900/60 border border-slate-800 space-y-2">
+                  <label className="block text-[11px] font-mono text-emerald-400">Path B Label</label>
+                  <input
+                    type="text"
+                    value={current.path_b_label || ''}
+                    onChange={(e) => updateField('home_config', 'path_b_label', e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-white"
+                  />
+                  <label className="block text-[11px] font-mono text-slate-400 pt-1">
+                    Path B Solution
+                  </label>
+                  <select
+                    value={current.path_b_slug || ''}
+                    onChange={(e) => updateField('home_config', 'path_b_slug', e.target.value)}
+                    className="w-full px-2.5 py-2 rounded bg-slate-950 border border-slate-800 text-xs text-white"
+                  >
+                    <option value="">-- Select Solution --</option>
+                    {solutions.map((sol) => (
+                      <option key={sol.id} value={sol.slug}>
+                        {sol.meta?.title || sol.slug} ({sol.slug})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             </div>
             <div className="grid sm:grid-cols-3 gap-4">
               <div>

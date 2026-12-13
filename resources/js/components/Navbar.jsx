@@ -12,7 +12,7 @@ export default function Navbar() {
     { name: 'Work', path: '/work', icon: Briefcase },
     { name: 'Services', path: '/services', icon: Cpu },
     { name: 'Tasks', path: '/tasks', icon: Zap },
-    { name: 'Products', path: '/products', icon: Terminal },
+    // { name: 'Products', path: '/products', icon: Terminal },
     { name: 'Contact', path: '/contact', icon: Mail },
   ];
 

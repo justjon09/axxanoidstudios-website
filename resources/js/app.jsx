@@ -23,6 +23,7 @@ import About from './pages/About';
 import LegalPage from './pages/LegalPage';
 import ServicesTemplates from './Theme/Templates/servicestemplates';
 import ServiceTemplate from './Theme/Templates/ServiceTemplate';
+import SolutionTemplate from './Theme/Templates/SolutionTemplate';
 import WhitePaperTemplates from './Theme/Templates/whitepapertemplates';
 import WhitePaperTemplate from './Theme/Templates/WhitePaperTemplate';
 import TaskTemplates from './Theme/Templates/tasktemplates';
@@ -45,6 +46,7 @@ export default function App() {
             <Route path="services" element={<ServicesTemplates />} />
             <Route path="tasks" element={<TaskTemplates />} />
             <Route path="services/tasks/:slug" element={<TaskTemplate />} />
+            <Route path="services/solutions/:slug" element={<SolutionTemplate />} />
             <Route path="services/:slug" element={<ServiceTemplate />} />
             <Route path="products" element={<ProductsTemplates />} />
             <Route path="products/:slug" element={<ProductTemplate />} />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowRight, Clock, Zap, Layers } from 'lucide-react';
+import { ArrowRight, Clock, Zap, Layers, ShieldCheck, FileText } from 'lucide-react';
 import SeoHead from '../../components/SeoHead';
 
 const FALLBACK_TIERS = [
@@ -45,25 +45,34 @@ const iconForCategory = (cat) => {
 
 export default function ServicesTemplates() {
   const [services, setServices] = useState([]);
-  const [servicesLoading, setServicesLoading] = useState(true);
+  const [solutions, setSolutions] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios
-      .get('/api/theme/services?published=1')
-      .then((res) => {
-        const rawData = res.data?.data ?? res.data;
-        const items = Array.isArray(rawData) ? rawData : [];
-        setServices(items);
-      })
-      .catch(() => {
-        setServices([]);
+    Promise.allSettled([
+      axios.get('/api/theme/services?published=1'),
+      axios.get('/api/theme/solutions?published=1'),
+    ])
+      .then(([svcRes, solRes]) => {
+        if (svcRes.status === 'fulfilled') {
+          const rawSvc = svcRes.value.data?.data ?? svcRes.value.data;
+          setServices(Array.isArray(rawSvc) ? rawSvc : []);
+        } else {
+          setServices([]);
+        }
+        if (solRes.status === 'fulfilled') {
+          const rawSol = solRes.value.data?.data ?? solRes.value.data;
+          setSolutions(Array.isArray(rawSol) ? rawSol : []);
+        } else {
+          setSolutions([]);
+        }
       })
       .finally(() => {
-        setServicesLoading(false);
+        setLoading(false);
       });
   }, []);
 
-  if (servicesLoading) {
+  if (loading) {
     return (
       <div className="py-12 font-mono text-xs text-slate-500">
         Loading engineering services...
@@ -165,6 +174,79 @@ export default function ServicesTemplates() {
             );
           })}
         </div>
+      )}
+
+      {solutions.length > 0 && (
+        <section className="space-y-6 pt-4 border-t border-slate-800">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 uppercase">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Vertical Architectures</span>
+            </div>
+            <h2 className="text-2xl font-bold text-white">Industry Solutions</h2>
+            <p className="text-sm text-slate-400">
+              Dedicated sovereign AI and regulated commerce deployments tailored to specific compliance workflows.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {solutions.map((solution) => {
+              const raw = solution.raw || {};
+              const category = raw.service_category || 'project';
+              const badge = raw.path_badge || raw.target_vertical || 'Solution';
+
+              return (
+                <div
+                  key={solution.id}
+                  className="rounded-lg border border-slate-800 bg-slate-900/50 hover:border-sky-500/40 transition overflow-hidden flex flex-col justify-between"
+                >
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                      <span className="text-sky-400 uppercase">{badge}</span>
+                      <div className="flex items-center gap-2 text-slate-400">
+                        {raw.turnaround_estimate && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {raw.turnaround_estimate}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl font-bold text-white">{solution.meta?.title}</h3>
+                    {solution.meta?.subtitle && (
+                      <p className="text-xs font-mono text-slate-300">{solution.meta.subtitle}</p>
+                    )}
+                    {raw.engagement_model && (
+                      <span className="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        {raw.engagement_model}
+                      </span>
+                    )}
+                    <p className="text-sm text-slate-400 line-clamp-3">
+                      {solution.meta?.description || raw.home_summary}
+                    </p>
+                  </div>
+
+                  <div className="px-6 py-4 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                    <Link
+                      to={`/services/solutions/${solution.slug}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 hover:text-sky-300"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>View Architecture</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      to={`/contact?category=${category}&solution=${solution.slug}`}
+                      className="text-xs font-mono text-slate-300 hover:text-white"
+                    >
+                      Scope →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       <div className="p-6 rounded-lg border border-slate-800 bg-slate-900/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
